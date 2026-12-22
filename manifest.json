@@ -1,16 +1,16 @@
 {
-  "name": "SvegliAle! — Sveglia Vet",
+  "name": "SvegliAle! — Futura Vet & Capo Scout",
   "short_name": "SvegliAle!",
-  "description": "Sveglia dolce ma efficace a tema veterinaria con missione NFC e Memory Vet.",
+  "description": "Sveglia per una futura veterinaria e capo reparto con missione NFC e Memory Vet & Scout.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#FFFDF9",
-  "theme_color": "#2A9D8F",
+  "background_color": "#FAF7F2",
+  "theme_color": "#2D6A4F",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%232A9D8F'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='280'%3E%F0%9F%90%BE%3C/text%3E%3C/svg%3E",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%232D6A4F'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='220'%3E%F0%9F%90%BE%E2%9A%9C%EF%B8%8F%3C/text%3E%3C/svg%3E",
       "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any maskable"
