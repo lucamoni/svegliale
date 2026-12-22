@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>SvegliAle! 🐾 • Sveglia da Veterinaria</title>
+
+  <!-- Meta tag PWA per iOS -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="SvegliAle!" />
+  <meta name="theme-color" content="#F4FBF8" />
+
+  <!-- Icona SVG inline (Zampa bianca su verde salvia vet) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%232A9D8F'/%3E%3Ccircle cx='50' cy='60' r='16' fill='%23FFFDF9'/%3E%3Ccircle cx='30' cy='42' r='8' fill='%23FFFDF9'/%3E%3Ccircle cx='43' cy='31' r='8' fill='%23FFFDF9'/%3E%3Ccircle cx='57' cy='31' r='8' fill='%23FFFDF9'/%3E%3Ccircle cx='70' cy='42' r='8' fill='%23FFFDF9'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%232A9D8F'/%3E%3Ccircle cx='50' cy='60' r='16' fill='%23FFFDF9'/%3E%3Ccircle cx='30' cy='42' r='8' fill='%23FFFDF9'/%3E%3Ccircle cx='43' cy='31' r='8' fill='%23FFFDF9'/%3E%3Ccircle cx='57' cy='31' r='8' fill='%23FFFDF9'/%3E%3Ccircle cx='70' cy='42' r='8' fill='%23FFFDF9'/%3E%3C/svg%3E" />
+
+  <!-- Web App Manifest inline -->
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22SvegliAle!%20%F0%9F%90%BE%22%2C%22short_name%22%3A%22SvegliAle!%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F4FBF8%22%2C%22theme_color%22%3A%22%232A9D8F%22%7D" />
+
+  <!-- Google Fonts: Quicksand & Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Nunito', 'Quicksand', 'ui-rounded', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            vetbg: '#F4FBF8',
+            cream: '#FFFDF9',
+            tealvet: '#2A9D8F',
+            mintvet: '#48B5A3',
+            coralvet: '#F28482',
+            sunvet: '#F6BD60',
+            slatevet: '#1D3537',
+          },
+          boxShadow: {
+            soft: '0 10px 30px -10px rgba(42, 157, 143, 0.24)',
+            card: '0 8px 24px -8px rgba(29, 53, 55, 0.08)',
+            pill: '0 4px 14px rgba(42, 157, 143, 0.28)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    body {
+      background-color: #F4FBF8;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(72, 181, 163, 0.14) 0%, transparent 38%),
+        radial-gradient(circle at 88% 85%, rgba(246, 189, 96, 0.16) 0%, transparent 40%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='%232A9D8F' fill-opacity='0.04'%3E%3Ccircle cx='28' cy='34' r='5'/%3E%3Ccircle cx='21' cy='26' r='2.8'/%3E%3Ccircle cx='26' cy='22' r='2.8'/%3E%3Ccircle cx='32' cy='22' r='2.8'/%3E%3Ccircle cx='36' cy='26' r='2.8'/%3E%3Ccircle cx='72' cy='76' r='4.5'/%3E%3Ccircle cx='66' cy='69' r='2.4'/%3E%3Ccircle cx='71' cy='65' r='2.4'/%3E%3Ccircle cx='76' cy='66' r='2.4'/%3E%3Ccircle cx='80' cy='70' r='2.4'/%3E%3C/g%3E%3C/svg%3E");
+      color: #1D3537;
+      min-height: 100dvh;
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    @keyframes pulseAlarm {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.08) rotate(-6deg); }
+      75% { transform: scale(1.08) rotate(6deg); }
+    }
+    .animate-alarm {
+      animation: pulseAlarm 0.9s ease-in-out infinite;
+    }
+
+    @keyframes bgGlowVet {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .alarm-bg {
+      background: linear-gradient(-45deg, #2A9D8F, #48B5A3, #F28482, #F6BD60);
+      background-size: 400% 400%;
+      animation: bgGlowVet 4.5s ease infinite;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(24px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-enter {
+      animation: slideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .memory-card {
+      transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .memory-card:active {
+      transform: scale(0.93);
+    }
+
+    .toggle-track {
+      transition: background-color 0.25s ease;
+    }
+    .toggle-thumb {
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .hold-bar {
+      transition: width 0.06s linear;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased overflow-x-hidden">
+
+  <!-- Contenitore Principale -->
+  <div id="app" class="max-w-md mx-auto px-4 pb-28 pt-3 flex flex-col gap-4">
+
+    <!-- Banner Notifiche -->
+    <div id="notif-banner" class="hidden bg-cream/95 backdrop-blur border border-mintvet/40 rounded-3xl p-3.5 shadow-card flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl">🔔</span>
+        <div class="text-xs leading-snug">
+          <p class="font-extrabold text-slatevet">Attiva le notifiche</p>
+          <p class="text-slatevet/70">Ti ricordo di riaprirmi se chiudi l'app!</p>
+        </div>
+      </div>
+      <button onclick="requestNotifPermission()" class="shrink-0 bg-tealvet text-white font-extrabold text-xs px-3.5 py-2.5 rounded-2xl shadow-pill active:scale-95 transition">
+        Attiva
+      </button>
+    </div>
+
+    <!-- Banner conferma spegnimento NFC da URL -->
+    <div id="nfc-toast" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-3xl p-3.5 shadow-card flex items-center gap-3">
+      <span class="text-2xl">🩺</span>
+      <p class="text-sm font-extrabold">Tag NFC letto! Buongiorno Dottoressa, buon turno! 🐾</p>
+    </div>
+
+    <!-- Header -->
+    <header class="flex items-center justify-between gap-2 pt-1">
+      <div class="flex items-center gap-2.5">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-tealvet to-mintvet flex items-center justify-center shadow-soft text-2xl relative">
+          <span>🐾</span>
+          <span class="absolute -bottom-1 -right-1 text-xs bg-sunvet rounded-full w-5 h-5 flex items-center justify-center shadow-sm">🩺</span>
+        </div>
+        <div>
+          <h1 class="text-2xl font-black tracking-tight text-slatevet leading-none">
+            Svegli<span class="text-tealvet">Ale!</span> <span class="text-lg">🐾</span>
+          </h1>
+          <p id="current-time-header" class="text-xs font-bold text-slatevet/60 mt-1">--:--:-- • Sveglia da Veterinaria</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Pulsante sblocco audio -->
+        <button id="audio-status-btn" onclick="unlockAudio(true)" title="Sblocca Audio" class="h-11 px-3 rounded-2xl bg-cream border border-mintvet/30 shadow-card flex items-center gap-1.5 text-xs font-extrabold text-slatevet active:scale-95 transition">
+          <span id="audio-status-icon">🔇</span>
+        </button>
+
+        <!-- Guida iPhone & NFC -->
+        <button onclick="openModal('guide-modal')" class="h-11 px-3.5 rounded-2xl bg-cream border border-mintvet/30 shadow-card flex items-center gap-1.5 text-xs font-extrabold text-tealvet active:scale-95 transition">
+          <span>📲</span>
+          <span>Guida</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Status Pill -->
+    <div id="status-pill" class="bg-cream/90 border border-mintvet/25 rounded-full px-3.5 py-2 shadow-card flex items-center justify-between text-[11px] font-extrabold text-slatevet/80">
+      <span class="flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-mintvet inline-block"></span>
+        <span id="status-text">Pronta per il prossimo turno</span>
+      </span>
+      <span id="notif-status-tag" class="text-tealvet bg-tealvet/10 px-2 py-0.5 rounded-full">Notifiche: OFF</span>
+    </div>
+
+    <!-- Card Azioni Rapide -->
+    <section class="grid grid-cols-2 gap-3">
+      <button onclick="enterNightMode()" class="bg-gradient-to-br from-[#1D3537] to-[#284B4E] text-white rounded-3xl p-4 shadow-card flex flex-col items-start justify-between min-h-[112px] active:scale-[0.98] transition text-left relative overflow-hidden">
+        <span class="text-2xl">🌙</span>
+        <div>
+          <p class="font-extrabold text-sm leading-tight">Vado a dormire</p>
+          <p class="text-[11px] text-white/70 font-semibold mt-0.5">Modalità comodino</p>
+        </div>
+        <div class="w-16 h-16 bg-mintvet/15 rounded-full absolute -top-4 -right-4"></div>
+      </button>
+
+      <button onclick="testFirstOrDefaultAlarm()" class="bg-gradient-to-br from-sunvet to-[#F4A261] text-slatevet rounded-3xl p-4 shadow-soft flex flex-col items-start justify-between min-h-[112px] active:scale-[0.98] transition text-left relative overflow-hidden">
+        <span class="text-2xl">🩺</span>
+        <div>
+          <p class="font-extrabold text-sm leading-tight">Testa sveglia ora</p>
+          <p class="text-[11px] text-slatevet/75 font-semibold mt-0.5">Prova suono & Memory</p>
+        </div>
+        <div class="w-16 h-16 bg-white/25 rounded-full absolute -top-4 -right-4"></div>
+      </button>
+    </section>
+
+    <!-- Intestazione Lista Sveglie -->
+    <div class="flex items-center justify-between px-1 pt-2">
+      <h2 class="text-lg font-black text-slatevet flex items-center gap-2">
+        Le tue sveglie <span id="alarms-count" class="text-xs font-extrabold bg-tealvet/15 text-tealvet px-2.5 py-0.5 rounded-full">0</span>
+      </h2>
+      <button onclick="openAlarmModal()" class="text-sm font-extrabold text-tealvet bg-cream border border-tealvet/30 px-3.5 py-1.5 rounded-full shadow-card active:scale-95 transition">
+        + Nuova
+      </button>
+    </div>
+
+    <!-- Lista Sveglie -->
+    <main id="alarms-list" class="flex flex-col gap-3.5"></main>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden bg-cream/90 rounded-3xl p-8 text-center shadow-card border border-mintvet/20">
+      <div class="text-5xl mb-3">🐶💤</div>
+      <h3 class="font-black text-lg text-slatevet">Nessuna sveglia attiva</h3>
+      <p class="text-sm text-slatevet/65 mt-1 mb-5">Aggiungi una sveglia per non fare tardi in clinica!</p>
+      <button onclick="openAlarmModal()" class="bg-tealvet text-white font-extrabold px-6 py-3.5 rounded-2xl shadow-pill active:scale-95 transition">
+        Crea sveglia 🐾
+      </button>
+    </div>
+
+    <!-- Footer Tip iPhone -->
+    <footer class="mt-2 bg-cream/80 border border-mintvet/25 rounded-3xl p-4 text-xs text-slatevet/75 leading-relaxed flex items-start gap-2.5">
+      <span class="text-base mt-0.5">💡</span>
+      <p>
+        <strong class="text-slatevet">Promemoria iPhone:</strong> togli il silenzioso, alza il volume multimediale e tocca <em>"Vado a dormire 🌙"</em> per mantenere SvegliAle! accesa tutta la notte.
+      </p>
+    </footer>
+  </div>
+
+  <!-- FAB Nuova Sveglia -->
+  <button onclick="openAlarmModal()" aria-label="Nuova sveglia" class="fixed bottom-6 right-5 sm:right-[calc(50%-210px)] z-30 w-16 h-16 rounded-full bg-gradient-to-br from-tealvet to-mintvet text-white text-3xl font-bold shadow-pill flex items-center justify-center active:scale-90 transition border-4 border-cream" style="margin-bottom: var(--safe-bottom);">
+    +
+  </button>
+
+  <!-- =========================================================
+       MODALE: CREA / MODIFICA SVEGLIA
+       ========================================================= -->
+  <div id="alarm-modal" class="hidden fixed inset-0 z-50 bg-slatevet/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-enter bg-vetbg w-full max-w-md rounded-t-[32px] sm:rounded-[32px] p-5 pb-8 shadow-2xl max-h-[92dvh] overflow-y-auto" style="padding-bottom: calc(1.75rem + var(--safe-bottom));">
+      <div class="w-12 h-1.5 bg-slatevet/15 rounded-full mx-auto mb-4 sm:hidden"></div>
+
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modal-title" class="text-xl font-black text-slatevet">Nuova Sveglia</h3>
+        <button onclick="closeModal('alarm-modal')" class="w-9 h-9 rounded-full bg-slatevet/10 text-slatevet font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <form id="alarm-form" onsubmit="saveAlarm(event)" class="flex flex-col gap-4">
+        <input type="hidden" id="alarm-id" />
+
+        <!-- Orario Grande -->
+        <div class="bg-cream rounded-3xl p-4 shadow-card border border-mintvet/25 flex items-center justify-center gap-3">
+          <div class="flex flex-col items-center">
+            <label for="alarm-hour" class="text-[11px] font-extrabold text-slatevet/50 uppercase mb-1">Ora</label>
+            <input id="alarm-hour" type="number" min="0" max="23" required class="w-24 h-20 text-center text-5xl font-black text-slatevet bg-vetbg rounded-2xl border-2 border-transparent focus:border-tealvet focus:outline-none" value="07" />
+          </div>
+          <span class="text-4xl font-black text-tealvet mt-4">:</span>
+          <div class="flex flex-col items-center">
+            <label for="alarm-minute" class="text-[11px] font-extrabold text-slatevet/50 uppercase mb-1">Min</label>
+            <input id="alarm-minute" type="number" min="0" max="59" required class="w-24 h-20 text-center text-5xl font-black text-slatevet bg-vetbg rounded-2xl border-2 border-transparent focus:border-tealvet focus:outline-none" value="30" />
+          </div>
+        </div>
+
+        <!-- Etichetta + Suggerimenti Vet -->
+        <div>
+          <label for="alarm-label" class="block text-xs font-extrabold text-slatevet/70 uppercase tracking-wide mb-1.5 ml-1">Nome sveglia</label>
+          <input id="alarm-label" type="text" maxlength="40" placeholder="Es. Turno Clinica 🩺" class="w-full bg-cream rounded-2xl px-4 py-3.5 text-sm font-bold text-slatevet border border-mintvet/30 shadow-card focus:outline-none focus:border-tealvet" value="Turno Clinica 🩺" />
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            <button type="button" onclick="setLabelPreset('Turno Clinica 🩺')" class="text-[10px] font-extrabold bg-cream border border-mintvet/25 px-2.5 py-1 rounded-full text-slatevet/80">Turno Clinica 🩺</button>
+            <button type="button" onclick="setLabelPreset('Passeggiata 🐶')" class="text-[10px] font-extrabold bg-cream border border-mintvet/25 px-2.5 py-1 rounded-full text-slatevet/80">Passeggiata 🐶</button>
+            <button type="button" onclick="setLabelPreset('SvegliAle! 🐾')" class="text-[10px] font-extrabold bg-cream border border-mintvet/25 px-2.5 py-1 rounded-full text-slatevet/80">SvegliAle! 🐾</button>
+          </div>
+        </div>
+
+        <!-- Giorni della settimana -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5 ml-1">
+            <label class="text-xs font-extrabold text-slatevet/70 uppercase tracking-wide">Ripeti</label>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="setDaysPreset([1,2,3,4,5,6,0])" class="text-[10px] font-extrabold bg-tealvet/15 text-tealvet px-2 py-1 rounded-full">Tutti</button>
+              <button type="button" onclick="setDaysPreset([1,2,3,4,5])" class="text-[10px] font-extrabold bg-tealvet/15 text-tealvet px-2 py-1 rounded-full">Lun-Ven</button>
+              <button type="button" onclick="setDaysPreset([6,0])" class="text-[10px] font-extrabold bg-tealvet/15 text-tealvet px-2 py-1 rounded-full">Weekend</button>
+            </div>
+          </div>
+          <div id="days-selector" class="grid grid-cols-7 gap-1.5"></div>
+        </div>
+
+        <!-- Suoneria Energica -->
+        <div>
+          <label class="block text-xs font-extrabold text-slatevet/70 uppercase tracking-wide mb-1.5 ml-1">Suoneria energica</label>
+          <div class="flex items-center gap-2">
+            <select id="alarm-sound" class="flex-1 bg-cream rounded-2xl px-4 py-3.5 text-sm font-bold text-slatevet border border-mintvet/30 shadow-card focus:outline-none focus:border-tealvet">
+              <option value="zampata">🐾 Zampata Energica (Arpeggio)</option>
+              <option value="clinica">🩺 Allarme Clinica (Doppio Beep)</option>
+              <option value="mattino">☀️ Mattino Felice (Melodia)</option>
+            </select>
+            <button type="button" id="preview-sound-btn" onclick="togglePreviewSound()" class="h-[50px] px-4 rounded-2xl bg-sunvet text-slatevet font-extrabold text-xs shadow-card active:scale-95 transition shrink-0">
+              ▶️ Prova
+            </button>
+          </div>
+        </div>
+
+        <!-- Missione per spegnere -->
+        <div>
+          <label class="block text-xs font-extrabold text-slatevet/70 uppercase tracking-wide mb-1.5 ml-1">Missione per spegnere</label>
+          <div class="grid grid-cols-3 gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="mission" value="nfc" class="peer sr-only" checked />
+              <div class="bg-cream border-2 border-transparent peer-checked:border-tealvet peer-checked:bg-tealvet/10 rounded-2xl p-3 text-center shadow-card transition">
+                <div class="text-2xl mb-1">📲</div>
+                <div class="text-xs font-extrabold text-slatevet leading-tight">Tag NFC</div>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="mission" value="memory" class="peer sr-only" />
+              <div class="bg-cream border-2 border-transparent peer-checked:border-tealvet peer-checked:bg-tealvet/10 rounded-2xl p-3 text-center shadow-card transition">
+                <div class="text-2xl mb-1">🧩</div>
+                <div class="text-xs font-extrabold text-slatevet leading-tight">Memory Vet</div>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="mission" value="simple" class="peer sr-only" />
+              <div class="bg-cream border-2 border-transparent peer-checked:border-tealvet peer-checked:bg-tealvet/10 rounded-2xl p-3 text-center shadow-card transition">
+                <div class="text-2xl mb-1">🩺</div>
+                <div class="text-xs font-extrabold text-slatevet leading-tight">Semplice</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Bottoni Salva / Elimina -->
+        <div class="flex gap-2.5 pt-2">
+          <button type="button" id="delete-alarm-btn" onclick="deleteCurrentAlarm()" class="hidden px-4 py-3.5 rounded-2xl bg-coralvet/15 text-coralvet font-extrabold text-sm active:scale-95 transition">
+            🗑️
+          </button>
+          <button type="submit" class="flex-1 bg-gradient-to-r from-tealvet to-mintvet text-white font-black text-base py-3.5 rounded-2xl shadow-pill active:scale-[0.98] transition">
+            Salva sveglia 🐾
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODALE: GUIDA IPHONE & NFC
+       ========================================================= -->
+  <div id="guide-modal" class="hidden fixed inset-0 z-50 bg-slatevet/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-enter bg-vetbg w-full max-w-md rounded-t-[32px] sm:rounded-[32px] p-6 pb-8 shadow-2xl max-h-[90dvh] overflow-y-auto" style="padding-bottom: calc(1.75rem + var(--safe-bottom));">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-xl font-black text-slatevet flex items-center gap-2">📲 Guida iPhone & NFC</h3>
+        <button onclick="closeModal('guide-modal')" class="w-9 h-9 rounded-full bg-slatevet/10 text-slatevet font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="space-y-3 text-sm text-slatevet/85">
+        <div class="bg-cream rounded-3xl p-4 shadow-card border border-mintvet/25">
+          <p class="font-black text-tealvet mb-1">1. Metti SvegliAle! sulla Home</p>
+          <p class="text-xs leading-relaxed">
+            Apri questo link su <strong>Safari</strong> (anche tramite QR code), tocca il tasto <strong>Condividi</strong> e seleziona <strong>"Aggiungi alla schermata Home"</strong>.
+          </p>
+        </div>
+
+        <div class="bg-cream rounded-3xl p-4 shadow-card border border-mintvet/25">
+          <p class="font-black text-tealvet mb-1">2. Automazione NFC con Comandi Rapidi</p>
+          <p class="text-xs leading-relaxed mb-2">
+            Apri l'app <strong>Comandi</strong> → <strong>Automazione</strong> → <strong>NFC</strong> → scansiona il tag lontano dal letto → aggiungi l'azione <strong>"Apri URL"</strong> con questo indirizzo esatto:
+          </p>
+          <div class="flex items-center gap-2 bg-vetbg p-2.5 rounded-2xl border border-mintvet/30">
+            <code id="nfc-url-display" class="text-[11px] font-bold text-slatevet break-all flex-1"></code>
+            <button onclick="copyNfcUrl()" class="shrink-0 bg-tealvet text-white text-[11px] font-extrabold px-3 py-1.5 rounded-xl active:scale-95 transition">Copia</button>
+          </div>
+          <p id="copy-feedback" class="hidden text-[11px] font-bold text-emerald-600 mt-1.5">✅ URL copiato negli appunti!</p>
+        </div>
+
+        <div class="bg-cream rounded-3xl p-4 shadow-card border border-mintvet/25">
+          <p class="font-black text-tealvet mb-1">3. Volume al 100% automatico la sera</p>
+          <p class="text-xs leading-relaxed">
+            Crea un'altra piccola automazione oraria in <strong>Comandi</strong> (es. alle 23:00): <strong>"Imposta volume multimediale al 100%"</strong> e <strong>"Disattiva Full Immersion"</strong>, così la sveglia suonerà sempre fortissimo!
+          </p>
+        </div>
+      </div>
+
+      <button onclick="closeModal('guide-modal')" class="w-full mt-5 bg-slatevet text-white font-extrabold py-3.5 rounded-2xl active:scale-95 transition">
+        Tutto chiaro! 🐾
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODALITÀ NOTTE / COMODINO (WAKE LOCK)
+       ========================================================= -->
+  <div id="night-mode" class="hidden fixed inset-0 z-40 bg-[#142526] text-white flex flex-col items-center justify-between p-8 text-center" style="padding-top: calc(3rem + var(--safe-top)); padding-bottom: calc(2.5rem + var(--safe-bottom));">
+    <div class="flex items-center gap-2 bg-white/10 px-4 py-2 rounded-full text-xs font-bold text-sunvet">
+      <span id="wakelock-dot" class="w-2.5 h-2.5 rounded-full bg-mintvet inline-block"></span>
+      <span id="wakelock-status">Schermo attivo • Non chiudere l'app</span>
+    </div>
+
+    <div class="my-auto">
+      <div class="text-5xl mb-3 opacity-80">🐱💤</div>
+      <div id="night-clock" class="text-[76px] sm:text-8xl font-black tracking-tight leading-none text-white/95">00:00</div>
+      <div id="night-date" class="text-sm font-bold text-white/55 mt-2 capitalize">---</div>
+
+      <div class="mt-8 bg-white/10 border border-white/10 rounded-3xl px-6 py-4 inline-flex items-center gap-3">
+        <span class="text-2xl">🩺</span>
+        <div class="text-left">
+          <p class="text-[11px] uppercase tracking-wider text-white/55 font-extrabold">Prossima sveglia</p>
+          <p id="night-next-alarm" class="text-lg font-black text-sunvet">Nessuna attiva</p>
+        </div>
+      </div>
+    </div>
+
+    <button onclick="exitNightMode()" class="w-full max-w-xs bg-white/15 hover:bg-white/25 text-white font-extrabold py-4 rounded-2xl border border-white/15 active:scale-95 transition">
+      Sblocca schermo
+    </button>
+  </div>
+
+  <!-- =========================================================
+       SCHERMATA ALLARME ATTIVO (FULL SCREEN)
+       ========================================================= -->
+  <div id="alarm-active-screen" class="hidden fixed inset-0 z-50 alarm-bg text-white flex flex-col items-center justify-between p-5 text-center overflow-y-auto" style="padding-top: calc(2rem + var(--safe-top)); padding-bottom: calc(2rem + var(--safe-bottom));">
+    <div class="w-full max-w-md flex flex-col items-center">
+      <div class="text-6xl animate-alarm mb-2">🐾</div>
+      <div id="active-alarm-time" class="text-6xl font-black drop-shadow-md leading-none">07:30</div>
+      <div id="active-alarm-label" class="text-xl font-extrabold mt-2 bg-white/25 backdrop-blur px-5 py-1.5 rounded-full">
+        Turno Clinica 🩺
+      </div>
+    </div>
+
+    <div id="mission-container" class="w-full max-w-md my-auto py-4"></div>
+
+    <div id="wakeup-success" class="hidden w-full max-w-md my-auto bg-cream/95 text-slatevet rounded-[32px] p-8 shadow-2xl">
+      <div class="text-6xl mb-3">🐶🩺☀️</div>
+      <h2 class="text-3xl font-black text-tealvet">Buongiorno Dottoressa!</h2>
+      <p class="text-base font-extrabold mt-1 text-slatevet/80">I tuoi pazienti pelosi ti aspettano! Buonissima giornata! 🐾</p>
+      <button onclick="closeSuccessScreen()" class="w-full mt-6 bg-tealvet text-white font-black text-lg py-4 rounded-2xl shadow-pill active:scale-95 transition">
+        Inizia la giornata ✨
+      </button>
+    </div>
+
+    <div class="h-2"></div>
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT
+       ========================================================= -->
+  <script>
+    const STORAGE_KEY = 'svegliale_vet_alarms_v1';
+    const DAY_LABELS = ['D', 'L', 'M', 'M', 'G', 'V', 'S'];
+    const DAY_NAMES = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
+    const MEMORY_EMOJIS = ['🐶', '🐱', '🩺', '🐾', '💉', '🐰'];
+
+    let alarms = [];
+    let activeAlarm = null;
+    let lastTriggeredKey = '';
+    let wakeLock = null;
+    let isNightMode = false;
+
+    let audioCtx = null;
+    let alarmAudioTimer = null;
+    let previewAudioTimer = null;
+    let isPreviewing = false;
+    let currentAlarmGain = 0.4;
+
+    let memoryCards = [];
+    let flippedIndices = [];
+    let matchedPairs = 0;
+    let memoryLocked = false;
+
+    let holdTimer = null;
+    let holdStart = 0;
+    let selectedDays = [1, 2, 3, 4, 5];
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadAlarms();
+      buildDaySelector();
+      renderAlarms();
+      updateClock();
+      setInterval(updateClock, 1000);
+      setupNfcUrlDisplay();
+      updateNotificationUI();
+      checkUrlForNfcStop();
+
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+      document.body.addEventListener('touchstart', () => unlockAudio(false), { once: true });
+      document.body.addEventListener('click', () => unlockAudio(false), { once: true });
+    });
+
+    function loadAlarms() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          alarms = JSON.parse(raw);
+        } else {
+          alarms = [
+            {
+              id: 'vet-1',
+              hour: 7,
+              minute: 15,
+              label: 'Turno Clinica 🩺',
+              days: [1, 2, 3, 4, 5],
+              sound: 'zampata',
+              mission: 'nfc',
+              enabled: true
+            },
+            {
+              id: 'vet-2',
+              hour: 8,
+              minute: 30,
+              label: 'Pausa Caffè / Passeggiata 🐶',
+              days: [1, 2, 3, 4, 5],
+              sound: 'clinica',
+              mission: 'memory',
+              enabled: false
+            },
+            {
+              id: 'vet-3',
+              hour: 9,
+              minute: 30,
+              label: 'SvegliAle! 🐾',
+              days: [6, 0],
+              sound: 'mattino',
+              mission: 'memory',
+              enabled: false
+            }
+          ];
+          saveAlarmsToStorage();
+        }
+      } catch (e) {
+        alarms = [];
+      }
+    }
+
+    function saveAlarmsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(alarms));
+      } catch (e) {}
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      const day = now.getDay();
+
+      const headerEl = document.getElementById('current-time-header');
+      if (headerEl) headerEl.textContent = `${hh}:${mm}:${ss} • Sveglia da Veterinaria`;
+
+      if (isNightMode) {
+        document.getElementById('night-clock').textContent = `${hh}:${mm}`;
+        document.getElementById('night-date').textContent = now.toLocaleDateString('it-IT', {
+          weekday: 'long', day: 'numeric', month: 'long'
+        });
+        updateNightNextAlarm();
+      }
+
+      const minuteKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}-${hh}:${mm}`;
+      if (now.getSeconds() <= 2 && lastTriggeredKey !== minuteKey && !activeAlarm) {
+        const match = alarms.find(a =>
+          a.enabled &&
+          a.hour === now.getHours() &&
+          a.minute === now.getMinutes() &&
+          (a.days.length === 0 || a.days.includes(day))
+        );
+        if (match) {
+          lastTriggeredKey = minuteKey;
+          triggerAlarm(match);
+        }
+      }
+    }
+
+    function updateNightNextAlarm() {
+      const enabled = alarms.filter(a => a.enabled);
+      const el = document.getElementById('night-next-alarm');
+      if (enabled.length === 0) {
+        el.textContent = 'Nessuna attiva';
+        return;
+      }
+      const sorted = [...enabled].sort((a, b) => (a.hour * 60 + a.minute) - (b.hour * 60 + b.minute));
+      const next = sorted[0];
+      el.textContent = `${String(next.hour).padStart(2, '0')}:${String(next.minute).padStart(2, '0')} • ${next.label}`;
+    }
+
+    function renderAlarms() {
+      const list = document.getElementById('alarms-list');
+      const empty = document.getElementById('empty-state');
+      const count = document.getElementById('alarms-count');
+      const activeCount = alarms.filter(a => a.enabled).length;
+      count.textContent = activeCount;
+      document.getElementById('status-text').textContent = activeCount > 0
+        ? `${activeCount} svegli${activeCount === 1 ? 'a attiva' : 'e attive'} per il turno`
+        : 'Nessuna sveglia attiva';
+
+      if (alarms.length === 0) {
+        list.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      const sorted = [...alarms].sort((a, b) => (a.hour * 60 + a.minute) - (b.hour * 60 + b.minute));
+      list.innerHTML = sorted.map(alarm => {
+        const hh = String(alarm.hour).padStart(2, '0');
+        const mm = String(alarm.minute).padStart(2, '0');
+        const missionLabel = alarm.mission === 'nfc' ? '📲 NFC' : (alarm.mission === 'memory' ? '🧩 Memory Vet' : '🩺 Semplice');
+        const soundLabel = alarm.sound === 'zampata' ? '🐾 Zampata' : (alarm.sound === 'clinica' ? '🩺 Clinica' : '☀️ Mattino');
+        const daysText = formatDays(alarm.days);
+        const opacityClass = alarm.enabled ? 'opacity-100' : 'opacity-60';
+
+        return `
+          <div class="bg-cream rounded-[28px] p-4 shadow-card border border-mintvet/25 ${opacityClass} transition">
+            <div class="flex items-start justify-between gap-2">
+              <div onclick="openAlarmModal('${alarm.id}')" class="cursor-pointer flex-1">
+                <div class="text-4xl font-black tracking-tight text-slatevet leading-none">${hh}:${mm}</div>
+                <div class="text-sm font-extrabold text-slatevet/85 mt-1.5">${escapeHtml(alarm.label)}</div>
+              </div>
+
+              <button onclick="toggleAlarm('${alarm.id}')" aria-label="Attiva o disattiva" class="toggle-track w-14 h-8 rounded-full p-1 flex items-center ${alarm.enabled ? 'bg-tealvet' : 'bg-slatevet/15'}">
+                <span class="toggle-thumb w-6 h-6 rounded-full bg-white shadow-sm ${alarm.enabled ? 'translate-x-6' : 'translate-x-0'}"></span>
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-3.5 pt-3 border-t border-slatevet/5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] font-extrabold bg-tealvet/10 text-tealvet px-2.5 py-1 rounded-full">${daysText}</span>
+                <span class="text-[11px] font-extrabold bg-sunvet/25 text-slatevet px-2.5 py-1 rounded-full">${missionLabel}</span>
+                <span class="text-[11px] font-extrabold bg-vetbg text-slatevet/75 border border-mintvet/25 px-2.5 py-1 rounded-full">${soundLabel}</span>
+              </div>
+
+              <button onclick="testAlarmById('${alarm.id}')" class="text-[11px] font-extrabold text-tealvet bg-tealvet/10 px-3 py-1.5 rounded-full active:scale-95 transition">
+                ▶️ Testa
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function formatDays(days) {
+      if (!days || days.length === 0) return 'Una sola volta';
+      if (days.length === 7) return 'Tutti i giorni';
+      const sorted = [...days].sort();
+      if (JSON.stringify(sorted) === JSON.stringify([1, 2, 3, 4, 5])) return 'Lun – Ven';
+      if (JSON.stringify(sorted) === JSON.stringify([0, 6])) return 'Weekend';
+      const order = [1, 2, 3, 4, 5, 6, 0];
+      return order.filter(d => days.includes(d)).map(d => DAY_NAMES[d]).join(', ');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function buildDaySelector() {
+      const container = document.getElementById('days-selector');
+      const order = [1, 2, 3, 4, 5, 6, 0];
+      container.innerHTML = order.map(d => `
+        <button type="button" data-day="${d}" onclick="toggleDayChip(${d})" class="day-chip h-10 rounded-xl font-extrabold text-xs transition border border-mintvet/30 bg-cream text-slatevet">
+          ${DAY_LABELS[d]}
+        </button>
+      `).join('');
+      syncDayChips();
+    }
+
+    function toggleDayChip(day) {
+      selectedDays = selectedDays.includes(day)
+        ? selectedDays.filter(d => d !== day)
+        : [...selectedDays, day];
+      syncDayChips();
+    }
+
+    function setDaysPreset(arr) {
+      selectedDays = [...arr];
+      syncDayChips();
+    }
+
+    function setLabelPreset(text) {
+      document.getElementById('alarm-label').value = text;
+    }
+
+    function syncDayChips() {
+      document.querySelectorAll('.day-chip').forEach(btn => {
+        const d = Number(btn.dataset.day);
+        btn.className = selectedDays.includes(d)
+          ? 'day-chip h-10 rounded-xl font-extrabold text-xs transition bg-tealvet text-white shadow-sm'
+          : 'day-chip h-10 rounded-xl font-extrabold text-xs transition border border-mintvet/30 bg-cream text-slatevet/70';
+      });
+    }
+
+    function openAlarmModal(id = null) {
+      stopPreviewSound();
+      const modalTitle = document.getElementById('modal-title');
+      const delBtn = document.getElementById('delete-alarm-btn');
+
+      if (id) {
+        const a = alarms.find(x => x.id === id);
+        if (!a) return;
+        modalTitle.textContent = 'Modifica Sveglia';
+        document.getElementById('alarm-id').value = a.id;
+        document.getElementById('alarm-hour').value = String(a.hour).padStart(2, '0');
+        document.getElementById('alarm-minute').value = String(a.minute).padStart(2, '0');
+        document.getElementById('alarm-label').value = a.label;
+        document.getElementById('alarm-sound').value = a.sound;
+        selectedDays = [...a.days];
+        const radio = document.querySelector(`input[name="mission"][value="${a.mission}"]`);
+        if (radio) radio.checked = true;
+        delBtn.classList.remove('hidden');
+      } else {
+        modalTitle.textContent = 'Nuova Sveglia';
+        document.getElementById('alarm-id').value = '';
+        const now = new Date();
+        document.getElementById('alarm-hour').value = String((now.getHours() + 1) % 24).padStart(2, '0');
+        document.getElementById('alarm-minute').value = '00';
+        document.getElementById('alarm-label').value = 'Turno Clinica 🩺';
+        document.getElementById('alarm-sound').value = 'zampata';
+        selectedDays = [1, 2, 3, 4, 5];
+        document.querySelector('input[name="mission"][value="nfc"]').checked = true;
+        delBtn.classList.add('hidden');
+      }
+
+      syncDayChips();
+      openModal('alarm-modal');
+    }
+
+    function saveAlarm(e) {
+      e.preventDefault();
+      stopPreviewSound();
+      const id = document.getElementById('alarm-id').value || ('alarm-' + Date.now());
+      const hour = Math.max(0, Math.min(23, parseInt(document.getElementById('alarm-hour').value, 10) || 0));
+      const minute = Math.max(0, Math.min(59, parseInt(document.getElementById('alarm-minute').value, 10) || 0));
+      const label = document.getElementById('alarm-label').value.trim() || 'SvegliAle! 🐾';
+      const sound = document.getElementById('alarm-sound').value;
+      const mission = document.querySelector('input[name="mission"]:checked')?.value || 'nfc';
+
+      const newObj = { id, hour, minute, label, days: [...selectedDays], sound, mission, enabled: true };
+      const idx = alarms.findIndex(a => a.id === id);
+      if (idx >= 0) alarms[idx] = newObj;
+      else alarms.push(newObj);
+
+      saveAlarmsToStorage();
+      renderAlarms();
+      closeModal('alarm-modal');
+    }
+
+    function toggleAlarm(id) {
+      const a = alarms.find(x => x.id === id);
+      if (!a) return;
+      a.enabled = !a.enabled;
+      saveAlarmsToStorage();
+      renderAlarms();
+    }
+
+    function deleteCurrentAlarm() {
+      const id = document.getElementById('alarm-id').value;
+      alarms = alarms.filter(a => a.id !== id);
+      saveAlarmsToStorage();
+      renderAlarms();
+      closeModal('alarm-modal');
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      if (id === 'alarm-modal') stopPreviewSound();
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // ---------------------------------------------------------
+    // WEB AUDIO API: SUONERIE ENERGICHE
+    // ---------------------------------------------------------
+    function unlockAudio(showToast = false) {
+      try {
+        if (!audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContext();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        document.getElementById('audio-status-icon').textContent = '🔊';
+        if (showToast) {
+          playTone(784, 0.08, 'sine', 0.16);
+          setTimeout(() => playTone(1046, 0.11, 'sine', 0.16), 90);
+        }
+      } catch (e) {}
+    }
+
+    function playTone(freq, duration, type = 'triangle', volume = 0.5) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.01, volume), now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playMelodyStep(soundType, step, volume) {
+      if (soundType === 'zampata') {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 987.77, 783.99, 880, 1046.5];
+        playTone(notes[step % notes.length], 0.19, 'triangle', volume);
+      } else if (soundType === 'clinica') {
+        const notes = [1174.66, 0, 1174.66, 0, 1567.98, 0, 1567.98, 0];
+        const freq = notes[step % notes.length];
+        if (freq > 0) playTone(freq, 0.13, 'square', volume * 0.72);
+      } else {
+        const notes = [587.33, 659.25, 739.99, 880, 739.99, 880, 1174.66, 1174.66];
+        playTone(notes[step % notes.length], 0.22, 'sawtooth', volume * 0.58);
+      }
+    }
+
+    function startAlarmSound(soundType) {
+      unlockAudio(false);
+      stopAlarmSound();
+      currentAlarmGain = 0.45;
+      let step = 0;
+      const tick = () => {
+        playMelodyStep(soundType, step++, currentAlarmGain);
+        if (currentAlarmGain < 1.0) currentAlarmGain = Math.min(1.0, currentAlarmGain + 0.04);
+      };
+      tick();
+      alarmAudioTimer = setInterval(tick, soundType === 'clinica' ? 185 : 205);
+    }
+
+    function stopAlarmSound() {
+      if (alarmAudioTimer) {
+        clearInterval(alarmAudioTimer);
+        alarmAudioTimer = null;
+      }
+    }
+
+    function togglePreviewSound() {
+      if (isPreviewing) { stopPreviewSound(); return; }
+      unlockAudio(false);
+      const soundType = document.getElementById('alarm-sound').value;
+      document.getElementById('preview-sound-btn').textContent = '⏹ Stop';
+      isPreviewing = true;
+      let step = 0;
+      playMelodyStep(soundType, step++, 0.6);
+      previewAudioTimer = setInterval(() => playMelodyStep(soundType, step++, 0.6), 205);
+    }
+
+    function stopPreviewSound() {
+      if (previewAudioTimer) {
+        clearInterval(previewAudioTimer);
+        previewAudioTimer = null;
+      }
+      isPreviewing = false;
+      const btn = document.getElementById('preview-sound-btn');
+      if (btn) btn.textContent = '▶️ Prova';
+    }
+
+    // ---------------------------------------------------------
+    // MODALITÀ COMODINO / WAKE LOCK
+    // ---------------------------------------------------------
+    async function enterNightMode() {
+      unlockAudio(false);
+      isNightMode = true;
+      document.getElementById('night-mode').classList.remove('hidden');
+      updateClock();
+      try {
+        if ('wakeLock' in navigator) {
+          wakeLock = await navigator.wakeLock.request('screen');
+          document.getElementById('wakelock-status').textContent = 'Schermo attivo • Non chiudere l\'app';
+          document.getElementById('wakelock-dot').className = 'w-2.5 h-2.5 rounded-full bg-mintvet inline-block';
+          wakeLock.addEventListener('release', () => {
+            if (isNightMode) {
+              document.getElementById('wakelock-status').textContent = 'Schermo in standby • Tocca per riattivare';
+              document.getElementById('wakelock-dot').className = 'w-2.5 h-2.5 rounded-full bg-sunvet inline-block';
+            }
+          });
+        } else {
+          document.getElementById('wakelock-status').textContent = 'Tieni lo schermo acceso manualmente';
+        }
+      } catch (e) {
+        document.getElementById('wakelock-status').textContent = 'Modalità comodino attiva';
+      }
+    }
+
+    function exitNightMode() {
+      isNightMode = false;
+      document.getElementById('night-mode').classList.add('hidden');
+      if (wakeLock) {
+        wakeLock.release().catch(() => {});
+        wakeLock = null;
+      }
+    }
+
+    // ---------------------------------------------------------
+    // ALLARME ATTIVO & MISSIONI
+    // ---------------------------------------------------------
+    function testFirstOrDefaultAlarm() {
+      unlockAudio(false);
+      const target = alarms.find(a => a.enabled) || alarms[0] || {
+        id: 'test', hour: new Date().getHours(), minute: new Date().getMinutes(),
+        label: 'Test Turno Clinica 🩺', sound: 'zampata', mission: 'memory'
+      };
+      triggerAlarm(target);
+    }
+
+    function testAlarmById(id) {
+      unlockAudio(false);
+      const a = alarms.find(x => x.id === id);
+      if (a) triggerAlarm(a);
+    }
+
+    function triggerAlarm(alarm) {
+      activeAlarm = alarm;
+      if (isNightMode) exitNightMode();
+      document.getElementById('active-alarm-time').textContent =
+        `${String(alarm.hour).padStart(2, '0')}:${String(alarm.minute).padStart(2, '0')}`;
+      document.getElementById('active-alarm-label').textContent = alarm.label;
+      document.getElementById('wakeup-success').classList.add('hidden');
+      document.getElementById('mission-container').classList.remove('hidden');
+
+      renderMission(alarm.mission);
+      document.getElementById('alarm-active-screen').classList.remove('hidden');
+      startAlarmSound(alarm.sound);
+      if (navigator.vibrate) navigator.vibrate([400, 200, 400]);
+    }
+
+    function renderMission(mission) {
+      const container = document.getElementById('mission-container');
+      if (mission === 'nfc') {
+        container.innerHTML = `
+          <div class="bg-cream/95 text-slatevet rounded-[32px] p-6 shadow-2xl">
+            <div class="text-5xl mb-3">📲</div>
+            <h3 class="text-2xl font-black text-tealvet">Tocca il Tag NFC!</h3>
+            <p class="text-sm font-bold text-slatevet/75 mt-1.5 leading-relaxed">
+              Alzati dal letto e avvicina l'iPhone al tuo tag NFC lontano dal letto per spegnere la sveglia!
+            </p>
+            <button onclick="completeMission()" class="w-full mt-5 bg-sunvet text-slatevet font-black py-3.5 rounded-2xl shadow-card active:scale-95 transition text-sm">
+              🧪 Simula Tag NFC (Test)
+            </button>
+            <div class="mt-4 pt-4 border-t border-slatevet/10">
+              <button
+                onmousedown="startEmergencyHold()" onmouseup="cancelEmergencyHold()" onmouseleave="cancelEmergencyHold()"
+                ontouchstart="startEmergencyHold()" ontouchend="cancelEmergencyHold()" ontouchcancel="cancelEmergencyHold()"
+                class="relative w-full overflow-hidden bg-slatevet/10 text-slatevet/70 font-extrabold text-xs py-3 rounded-2xl select-none"
+              >
+                <span id="emergency-bar" class="hold-bar absolute inset-y-0 left-0 bg-coralvet/45 w-0"></span>
+                <span class="relative z-10">Tieni premuto 3 sec • Sblocca di emergenza</span>
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (mission === 'memory') {
+        initMemoryGame();
+      } else {
+        container.innerHTML = `
+          <div class="bg-cream/95 text-slatevet rounded-[32px] p-6 shadow-2xl">
+            <div class="text-5xl mb-3">🩺🐾</div>
+            <h3 class="text-2xl font-black text-slatevet mb-2">Pronta Dottoressa?</h3>
+            <p class="text-sm font-bold text-slatevet/70 mb-5">Premi il pulsante qui sotto per fermare la sveglia.</p>
+            <button onclick="completeMission()" class="w-full bg-tealvet text-white font-black text-xl py-5 rounded-2xl shadow-pill active:scale-95 transition">
+              Buongiorno Dottoressa! ✨
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    function startEmergencyHold() {
+      holdStart = Date.now();
+      const bar = document.getElementById('emergency-bar');
+      if (holdTimer) clearInterval(holdTimer);
+      holdTimer = setInterval(() => {
+        const elapsed = Date.now() - holdStart;
+        if (bar) bar.style.width = Math.min(100, (elapsed / 3000) * 100) + '%';
+        if (elapsed >= 3000) {
+          cancelEmergencyHold();
+          completeMission();
+        }
+      }, 50);
+    }
+
+    function cancelEmergencyHold() {
+      if (holdTimer) { clearInterval(holdTimer); holdTimer = null; }
+      const bar = document.getElementById('emergency-bar');
+      if (bar) bar.style.width = '0%';
+    }
+
+    // ---------------------------------------------------------
+    // MEMORY VET (4x3 = 6 COPPIE)
+    // ---------------------------------------------------------
+    function initMemoryGame() {
+      const deck = [...MEMORY_EMOJIS, ...MEMORY_EMOJIS];
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      memoryCards = deck.map((emoji, idx) => ({ idx, emoji, flipped: false, matched: false }));
+      flippedIndices = [];
+      matchedPairs = 0;
+      memoryLocked = false;
+      renderMemoryGrid();
+    }
+
+    function renderMemoryGrid() {
+      document.getElementById('mission-container').innerHTML = `
+        <div class="bg-cream/95 text-slatevet rounded-[32px] p-4 shadow-2xl">
+          <div class="flex items-center justify-between mb-3 px-1">
+            <h3 class="text-base font-black text-tealvet">🧩 Memory Vet: abbina le coppie!</h3>
+            <span class="text-xs font-extrabold bg-sunvet/40 px-2.5 py-1 rounded-full">${matchedPairs}/6</span>
+          </div>
+          <div class="grid grid-cols-4 gap-2.5">
+            ${memoryCards.map(c => {
+              const show = c.flipped || c.matched;
+              return `
+                <button
+                  onclick="flipMemoryCard(${c.idx})"
+                  class="memory-card aspect-square rounded-2xl text-3xl font-bold flex items-center justify-center shadow-card ${
+                    c.matched
+                      ? 'bg-emerald-100 border-2 border-tealvet'
+                      : show
+                        ? 'bg-sunvet/35 border-2 border-tealvet'
+                        : 'bg-vetbg border-2 border-mintvet/25 text-tealvet/40'
+                  }"
+                >
+                  ${show ? c.emoji : '🐾'}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function flipMemoryCard(idx) {
+      if (memoryLocked) return;
+      const card = memoryCards[idx];
+      if (!card || card.flipped || card.matched) return;
+
+      card.flipped = true;
+      flippedIndices.push(idx);
+      renderMemoryGrid();
+
+      if (flippedIndices.length === 2) {
+        memoryLocked = true;
+        const [i1, i2] = flippedIndices;
+        if (memoryCards[i1].emoji === memoryCards[i2].emoji) {
+          memoryCards[i1].matched = true;
+          memoryCards[i2].matched = true;
+          matchedPairs++;
+          flippedIndices = [];
+          memoryLocked = false;
+          renderMemoryGrid();
+          if (matchedPairs === MEMORY_EMOJIS.length) setTimeout(completeMission, 350);
+        } else {
+          setTimeout(() => {
+            memoryCards[i1].flipped = false;
+            memoryCards[i2].flipped = false;
+            flippedIndices = [];
+            memoryLocked = false;
+            renderMemoryGrid();
+          }, 650);
+        }
+      }
+    }
+
+    function completeMission() {
+      stopAlarmSound();
+      activeAlarm = null;
+      document.getElementById('mission-container').classList.add('hidden');
+      document.getElementById('wakeup-success').classList.remove('hidden');
+      playTone(523.25, 0.14, 'sine', 0.25);
+      setTimeout(() => playTone(659.25, 0.14, 'sine', 0.25), 140);
+      setTimeout(() => playTone(783.99, 0.28, 'sine', 0.25), 280);
+    }
+
+    function closeSuccessScreen() {
+      document.getElementById('alarm-active-screen').classList.add('hidden');
+    }
+
+    // ---------------------------------------------------------
+    // NFC URL (?nfc=stop) & NOTIFICHE
+    // ---------------------------------------------------------
+    function setupNfcUrlDisplay() {
+      const baseUrl = window.location.href.split('?')[0];
+      document.getElementById('nfc-url-display').textContent = `${baseUrl}?nfc=stop`;
+    }
+
+    function copyNfcUrl() {
+      const text = document.getElementById('nfc-url-display').textContent;
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        const fb = document.getElementById('copy-feedback');
+        fb.classList.remove('hidden');
+        setTimeout(() => fb.classList.add('hidden'), 2500);
+      } catch (e) {}
+      document.body.removeChild(textarea);
+    }
+
+    function checkUrlForNfcStop() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('nfc') === 'stop') {
+        stopAlarmSound();
+        activeAlarm = null;
+        document.getElementById('alarm-active-screen').classList.add('hidden');
+        const toast = document.getElementById('nfc-toast');
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 5000);
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      }
+    }
+
+    function updateNotificationUI() {
+      const banner = document.getElementById('notif-banner');
+      const tag = document.getElementById('notif-status-tag');
+      if (!('Notification' in window)) {
+        tag.textContent = 'Notifiche: N/A';
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        banner.classList.add('hidden');
+        tag.textContent = 'Notifiche: ON';
+      } else if (Notification.permission === 'default') {
+        banner.classList.remove('hidden');
+        tag.textContent = 'Notifiche: OFF';
+      } else {
+        banner.classList.add('hidden');
+        tag.textContent = 'Notifiche: Bloccate';
+      }
+    }
+
+    function requestNotifPermission() {
+      if (!('Notification' in window)) return;
+      Notification.requestPermission().then(perm => {
+        updateNotificationUI();
+        if (perm === 'granted') {
+          new Notification('SvegliAle! 🐾', {
+            body: 'Notifiche attivate! Ti ricorderò di lasciarmi aperta prima di dormire.'
+          });
+        }
+      });
+    }
+
+    function handleVisibilityChange() {
+      const hasEnabled = alarms.some(a => a.enabled);
+      if (document.hidden && hasEnabled) {
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification('Torna su SvegliAle! 🐾', {
+            body: 'Hai una sveglia attiva: riapri l\'app e usa "Vado a dormire" per farla suonare!'
+          });
+        }
+      } else if (!document.hidden && isNightMode && !wakeLock) {
+        enterNightMode();
+      }
+    }
+  </script>
+</body>
+</html>
