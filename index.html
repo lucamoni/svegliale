@@ -349,17 +349,35 @@
     }
 
     .field input[type="time"],
-    .field input[type="text"],
-    .field select {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 14px;
-      border: 2px solid var(--border);
-      font-size: 1rem;
-      font-weight: 600;
-      background: #fff;
-      color: var(--text);
-    }
+	.field input[type="text"],
+	.field select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  display: block;
+  box-sizing: border-box;
+  -webkit-appearance: none;
+  appearance: none;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 2px solid var(--border);
+  font-size: 1rem;
+  font-weight: 600;
+  background: #fff;
+  color: var(--text);
+}
+
+	/* Mantiene centrato l'orario e rispetta i bordi su iPhone */
+	.field input[type="time"] {
+	  min-height: 48px;
+	  text-align: center;
+	}
+
+	/* Aggiunge spazio a destra nei menu a tendina per evitare che il testo si tagli */
+	.field select {
+	  padding-right: 34px;
+	  text-overflow: ellipsis;
+	}
 
     .days-grid {
       display: grid;
