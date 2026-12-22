@@ -18,6 +18,13 @@
   <!-- Web App Manifest inline -->
   <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22SvegliAle!%20%F0%9F%90%BE%22%2C%22short_name%22%3A%22SvegliAle!%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F4FBF8%22%2C%22theme_color%22%3A%22%232A9D8F%22%7D" />
 
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#2A9D8F">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="SvegliAle!">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%232A9D8F'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='280'%3E%F0%9F%90%BE%3C/text%3E%3C/svg%3E">
+  
   <!-- Google Fonts: Quicksand & Nunito -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1168,5 +1175,12 @@
       }
     }
   </script>
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+</script>
 </body>
 </html>
