@@ -18,12 +18,12 @@
     :root {
       --bg: #FFF9F0;
       --card: rgba(255, 255, 255, 0.92);
-      --primary: #1B998B;     /* Verde acqua brillante (Camice Vet) */
-      --scout: #2D6A4F;       /* Verde bosco (Scout) */
-      --accent: #FF8C42;      /* Arancione fuoco di bivacco / sole */
-      --coral: #FF6B6B;       /* Corallo vivace */
-      --sun: #FFD166;         /* Giallo sole / foulard */
-      --lavender: #9B5DE5;    /* Tocco viola/lilla per il contrasto */
+      --primary: #1B998B;
+      --scout: #2D6A4F;
+      --accent: #FF8C42;
+      --coral: #FF6B6B;
+      --sun: #FFD166;
+      --lavender: #9B5DE5;
       --text: #1F2933;
       --muted: #5C6B73;
       --border: rgba(27, 153, 139, 0.16);
@@ -51,472 +51,205 @@
       min-height: 100vh;
     }
 
-    .container {
-      max-width: 480px;
-      margin: 0 auto;
-    }
+    .container { max-width: 480px; margin: 0 auto; }
 
-    /* Header allegro */
-    header {
-      text-align: center;
-      padding: 24px 0 14px;
-    }
-
+    header { text-align: center; padding: 24px 0 14px; }
     header h1 {
-      margin: 0;
-      font-size: 2.3rem;
-      font-weight: 900;
-      letter-spacing: -0.8px;
-      color: var(--scout);
+      margin: 0; font-size: 2.3rem; font-weight: 900;
+      letter-spacing: -0.8px; color: var(--scout);
     }
-
-    header h1 span {
-      display: inline-block;
-      animation: bounce 2.2s infinite ease-in-out;
-    }
-
+    header h1 span { display: inline-block; animation: bounce 2.2s infinite ease-in-out; }
     @keyframes bounce {
       0%, 100% { transform: translateY(0) rotate(0deg); }
       50% { transform: translateY(-4px) rotate(6deg); }
     }
-
     header .subtitle {
-      display: inline-block;
-      margin: 8px 0 0;
-      padding: 5px 14px;
+      display: inline-block; margin: 8px 0 0; padding: 5px 14px;
       background: rgba(255, 255, 255, 0.85);
       border: 1.5px solid rgba(255, 140, 66, 0.35);
-      border-radius: 99px;
-      font-size: 0.88rem;
-      color: var(--scout);
-      font-weight: 700;
-      box-shadow: 0 4px 12px rgba(255, 140, 66, 0.12);
+      border-radius: 99px; font-size: 0.88rem; color: var(--scout);
+      font-weight: 700; box-shadow: 0 4px 12px rgba(255, 140, 66, 0.12);
     }
 
-    /* Orologio live super vibrante */
     .clock-card {
       background: linear-gradient(135deg, #2D6A4F 0%, #1B998B 55%, #FF8C42 125%);
-      color: #FFFFFF;
-      border-radius: 28px;
-      padding: 26px 22px;
-      text-align: center;
-      box-shadow: 0 14px 32px rgba(27, 153, 139, 0.28);
-      margin-bottom: 20px;
-      position: relative;
-      overflow: hidden;
+      color: #FFFFFF; border-radius: 28px; padding: 26px 22px;
+      text-align: center; box-shadow: 0 14px 32px rgba(27, 153, 139, 0.28);
+      margin-bottom: 20px; position: relative; overflow: hidden;
     }
-
     .clock-card::after {
-      content: "";
-      position: absolute;
-      top: -40px;
-      right: -40px;
-      width: 120px;
-      height: 120px;
-      background: rgba(255, 209, 102, 0.28);
-      border-radius: 50%;
-      pointer-events: none;
+      content: ""; position: absolute; top: -40px; right: -40px;
+      width: 120px; height: 120px; background: rgba(255, 209, 102, 0.28);
+      border-radius: 50%; pointer-events: none;
     }
-
     .clock-time {
-      font-size: 3.6rem;
-      font-weight: 900;
-      letter-spacing: 2px;
-      font-variant-numeric: tabular-nums;
-      line-height: 1;
+      font-size: 3.6rem; font-weight: 900; letter-spacing: 2px;
+      font-variant-numeric: tabular-nums; line-height: 1;
       text-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
     }
+    .clock-date { margin-top: 10px; font-size: 0.96rem; font-weight: 600; opacity: 0.96; text-transform: capitalize; }
 
-    .clock-date {
-      margin-top: 10px;
-      font-size: 0.96rem;
-      font-weight: 600;
-      opacity: 0.96;
-      text-transform: capitalize;
-    }
-
-    /* Pulsanti rapidi colorati */
-    .quick-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 22px;
-    }
-
+    .quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
     .btn {
-      border: none;
-      border-radius: 18px;
-      padding: 14px 14px;
-      font-size: 0.95rem;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: transform 0.12s ease, box-shadow 0.2s ease;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+      border: none; border-radius: 18px; padding: 14px 14px;
+      font-size: 0.95rem; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 6px; transition: transform 0.12s ease; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
     }
-
     .btn:active { transform: scale(0.95); }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #2D6A4F, #1B998B);
-      color: #fff;
-    }
-    .btn-secondary {
-      background: linear-gradient(135deg, #5B6AD0, #9B5DE5);
-      color: #fff;
-    }
-    .btn-accent {
-      background: linear-gradient(135deg, #FFD166, #FF8C42);
-      color: #1F2933;
-    }
-    .btn-outline {
-      background: #FFFFFF;
-      color: var(--primary);
-      border: 2px solid rgba(27, 153, 139, 0.25);
-    }
-    .btn-danger {
-      background: linear-gradient(135deg, #FF6B6B, #E76F51);
-      color: #fff;
-    }
+    .btn-primary { background: linear-gradient(135deg, #2D6A4F, #1B998B); color: #fff; }
+    .btn-secondary { background: linear-gradient(135deg, #5B6AD0, #9B5DE5); color: #fff; }
+    .btn-accent { background: linear-gradient(135deg, #FFD166, #FF8C42); color: #1F2933; }
+    .btn-outline { background: #FFFFFF; color: var(--primary); border: 2px solid rgba(27, 153, 139, 0.25); }
+    .btn-danger { background: linear-gradient(135deg, #FF6B6B, #E76F51); color: #fff; }
     .btn-full { width: 100%; }
 
-    /* Sezione sveglie */
-    .section-title {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin: 20px 0 12px;
-      font-size: 1.12rem;
-      font-weight: 900;
-      color: var(--scout);
+    .notif-bar {
+      background: rgba(255,255,255,0.85); border: 1.5px solid var(--border);
+      border-radius: 16px; padding: 10px 14px; margin-bottom: 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 0.84rem; font-weight: 600; color: var(--text);
     }
 
+    .section-title {
+      display: flex; justify-content: space-between; align-items: center;
+      margin: 18px 0 12px; font-size: 1.12rem; font-weight: 900; color: var(--scout);
+    }
     #alarmCount {
-      background: var(--sun);
-      color: #1F2933;
-      padding: 4px 10px;
-      border-radius: 99px;
-      font-size: 0.78rem !important;
-      font-weight: 800;
+      background: var(--sun); color: #1F2933; padding: 4px 10px;
+      border-radius: 99px; font-size: 0.78rem !important; font-weight: 800;
     }
 
     .alarm-card {
-      background: var(--card);
-      backdrop-filter: blur(8px);
-      border-radius: var(--radius);
-      padding: 18px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow);
-      border: 2px solid rgba(255, 255, 255, 0.9);
-      transition: transform 0.15s ease, opacity 0.2s;
+      background: var(--card); backdrop-filter: blur(8px);
+      border-radius: var(--radius); padding: 18px; margin-bottom: 14px;
+      box-shadow: var(--shadow); border: 2px solid rgba(255, 255, 255, 0.9);
     }
-
     .alarm-card.disabled { opacity: 0.62; filter: grayscale(0.25); }
-
-    .alarm-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .alarm-time {
-      font-size: 2.2rem;
-      font-weight: 900;
-      color: var(--scout);
-      font-variant-numeric: tabular-nums;
-      line-height: 1.05;
-    }
-
-    .alarm-label {
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--text);
-      margin-top: 4px;
-    }
-
-    .alarm-meta {
-      margin-top: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      font-size: 0.8rem;
-    }
-
-    .badge {
-      background: #FFF0D4;
-      color: #7A4B00;
-      padding: 5px 11px;
-      border-radius: 99px;
-      font-weight: 700;
-    }
-
+    .alarm-top { display: flex; justify-content: space-between; align-items: center; }
+    .alarm-time { font-size: 2.2rem; font-weight: 900; color: var(--scout); font-variant-numeric: tabular-nums; line-height: 1.05; }
+    .alarm-label { font-size: 1rem; font-weight: 700; color: var(--text); margin-top: 4px; }
+    .alarm-meta { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 7px; font-size: 0.8rem; }
+    .badge { background: #FFF0D4; color: #7A4B00; padding: 5px 11px; border-radius: 99px; font-weight: 700; }
     .badge-nfc { background: #D8F3DC; color: #1B4332; }
     .badge-memory { background: #F3E8FF; color: #6B21A8; }
-
     .alarm-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 14px;
-      padding-top: 12px;
+      display: flex; gap: 8px; margin-top: 14px; padding-top: 12px;
       border-top: 1.5px dashed rgba(27, 153, 139, 0.18);
     }
+    .alarm-actions .btn { padding: 9px 12px; font-size: 0.84rem; flex: 1; border-radius: 14px; box-shadow: none; }
 
-    .alarm-actions .btn {
-      padding: 9px 12px;
-      font-size: 0.84rem;
-      flex: 1;
-      border-radius: 14px;
-      box-shadow: none;
-    }
-
-    /* Switch toggle */
-    .switch {
-      position: relative;
-      display: inline-block;
-      width: 56px;
-      height: 32px;
-    }
+    .switch { position: relative; display: inline-block; width: 56px; height: 32px; }
     .switch input { opacity: 0; width: 0; height: 0; }
-    .slider {
-      position: absolute; cursor: pointer; inset: 0;
-      background: #DCE2E6; border-radius: 32px; transition: 0.25s;
-    }
+    .slider { position: absolute; cursor: pointer; inset: 0; background: #DCE2E6; border-radius: 32px; transition: 0.25s; }
     .slider:before {
       position: absolute; content: ""; height: 26px; width: 26px;
       left: 3px; bottom: 3px; background: white; border-radius: 50%;
       transition: 0.25s; box-shadow: 0 2px 6px rgba(0,0,0,0.15);
     }
-    input:checked + .slider {
-      background: linear-gradient(135deg, #2D6A4F, #1B998B);
-    }
+    input:checked + .slider { background: linear-gradient(135deg, #2D6A4F, #1B998B); }
     input:checked + .slider:before { transform: translateX(24px); }
 
-    /* Banner avviso */
     .warn-banner {
-      display: none;
-      background: linear-gradient(135deg, #FFF3CD, #FFE5B4);
-      border: 2px solid #FF8C42;
-      color: #7A3E00;
-      border-radius: 18px;
-      padding: 12px 14px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      margin-bottom: 16px;
+      display: none; background: linear-gradient(135deg, #FFF3CD, #FFE5B4);
+      border: 2px solid #FF8C42; color: #7A3E00; border-radius: 18px;
+      padding: 12px 14px; font-size: 0.86rem; font-weight: 600; margin-bottom: 16px;
     }
 
-    /* Modali */
     .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(20, 40, 35, 0.52);
-      backdrop-filter: blur(4px);
-      z-index: 100;
-      align-items: flex-end;
-      justify-content: center;
-      padding: 12px;
+      display: none; position: fixed; inset: 0;
+      background: rgba(20, 40, 35, 0.52); backdrop-filter: blur(4px);
+      z-index: 100; align-items: flex-end; justify-content: center; padding: 12px;
     }
     .modal-backdrop.open { display: flex; }
-
     .modal {
-      background: #FFFDF8;
-      width: 100%;
-      max-width: 480px;
-      max-height: 90vh;
-      overflow-y: auto;
-      border-radius: 28px;
-      padding: 22px;
-      box-shadow: 0 18px 48px rgba(0,0,0,0.28);
+      background: #FFFDF8; width: 100%; max-width: 480px;
+      max-height: 90vh; overflow-y: auto; border-radius: 28px;
+      padding: 22px; box-shadow: 0 18px 48px rgba(0,0,0,0.28);
     }
-
-    .modal h2 {
-      margin: 0 0 14px;
-      color: var(--scout);
-      font-size: 1.38rem;
-      font-weight: 900;
-    }
+    .modal h2 { margin: 0 0 14px; color: var(--scout); font-size: 1.38rem; font-weight: 900; }
 
     .field { margin-bottom: 14px; }
-    .field label {
+    .field label { display: block; font-size: 0.86rem; font-weight: 800; margin-bottom: 6px; color: var(--text); }
+
+    /* FIX MARGINI IPHONE (ORARIO E SELECT) */
+    .field input[type="time"],
+    .field input[type="text"],
+    .field select {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
       display: block;
-      font-size: 0.86rem;
-      font-weight: 800;
-      margin-bottom: 6px;
+      box-sizing: border-box;
+      -webkit-appearance: none;
+      appearance: none;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      font-size: 1rem;
+      font-weight: 600;
+      background: #fff;
       color: var(--text);
     }
+    .field input[type="time"] { min-height: 48px; text-align: center; }
+    .field select { padding-right: 34px; text-overflow: ellipsis; }
 
-    .field input[type="time"],
-	.field input[type="text"],
-	.field select {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  display: block;
-  box-sizing: border-box;
-  -webkit-appearance: none;
-  appearance: none;
-  padding: 12px 14px;
-  border-radius: 14px;
-  border: 2px solid var(--border);
-  font-size: 1rem;
-  font-weight: 600;
-  background: #fff;
-  color: var(--text);
-}
-
-	/* Mantiene centrato l'orario e rispetta i bordi su iPhone */
-	.field input[type="time"] {
-	  min-height: 48px;
-	  text-align: center;
-	}
-
-	/* Aggiunge spazio a destra nei menu a tendina per evitare che il testo si tagli */
-	.field select {
-	  padding-right: 34px;
-	  text-overflow: ellipsis;
-	}
-
-    .days-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-    }
-
+    .days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
     .day-btn {
-      padding: 10px 0;
-      border-radius: 12px;
-      border: 2px solid var(--border);
-      background: #fff;
-      font-weight: 800;
-      font-size: 0.78rem;
-      cursor: pointer;
+      padding: 10px 0; border-radius: 12px; border: 2px solid var(--border);
+      background: #fff; font-weight: 800; font-size: 0.78rem; cursor: pointer;
     }
+    .day-btn.active { background: linear-gradient(135deg, #2D6A4F, #1B998B); color: #fff; border-color: transparent; }
 
-    .day-btn.active {
-      background: linear-gradient(135deg, #2D6A4F, #1B998B);
-      color: #fff;
-      border-color: transparent;
-    }
-
-    /* Setup NFC */
     .nfc-box {
-      background: #FFFFFF;
-      border: 2px solid rgba(27, 153, 139, 0.2);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
+      background: #FFFFFF; border: 2px solid rgba(27, 153, 139, 0.2);
+      border-radius: 16px; padding: 14px; margin-bottom: 12px;
     }
-
     .nfc-url {
-      font-family: monospace;
-      font-size: 0.78rem;
-      background: #FFF6E5;
-      padding: 8px 10px;
-      border-radius: 10px;
-      word-break: break-all;
-      margin: 8px 0;
-      user-select: text;
-      color: #5A3A00;
+      font-family: monospace; font-size: 0.78rem; background: #FFF6E5;
+      padding: 8px 10px; border-radius: 10px; word-break: break-all;
+      margin: 8px 0; user-select: text; color: #5A3A00;
     }
 
-    /* Modalità Notte */
     #nightOverlay {
-      display: none;
-      position: fixed;
-      inset: 0;
+      display: none; position: fixed; inset: 0;
       background: radial-gradient(circle at center, #132A21 0%, #070E0B 100%);
-      color: #FFD166;
-      z-index: 200;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
+      color: #FFD166; z-index: 200; flex-direction: column;
+      align-items: center; justify-content: center; padding: 24px; text-align: center;
     }
     #nightOverlay.open { display: flex; }
     .night-clock { font-size: 4.8rem; font-weight: 900; font-variant-numeric: tabular-nums; }
     .night-note { color: #A8DADC; margin-top: 10px; font-size: 0.96rem; }
 
-    /* Schermata Sveglia che suona super energica */
     #ringOverlay {
-      display: none;
-      position: fixed;
-      inset: 0;
+      display: none; position: fixed; inset: 0;
       background: linear-gradient(160deg, #FF8C42 0%, #1B998B 55%, #2D6A4F 100%);
-      color: #fff;
-      z-index: 300;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 22px;
-      text-align: center;
-      overflow-y: auto;
+      color: #fff; z-index: 300; flex-direction: column;
+      align-items: center; justify-content: center; padding: 22px;
+      text-align: center; overflow-y: auto;
     }
     #ringOverlay.open { display: flex; }
-
     .ring-emoji { font-size: 4rem; animation: pulse 0.7s infinite alternate; }
     @keyframes pulse { from { transform: scale(1) rotate(-4deg); } to { transform: scale(1.22) rotate(4deg); } }
-
     .ring-time { font-size: 4rem; font-weight: 900; margin: 6px 0; text-shadow: 0 4px 16px rgba(0,0,0,0.2); }
     .ring-msg { font-size: 1.08rem; color: #FFF3B0; font-weight: 700; max-width: 360px; margin-bottom: 18px; }
 
-    /* Memory Grid colorata */
-    .memory-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      width: 100%;
-      max-width: 340px;
-      margin: 14px auto;
-    }
-
+    .memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; max-width: 340px; margin: 14px auto; }
     .mem-card {
-      aspect-ratio: 1;
-      border-radius: 16px;
-      border: 2px solid rgba(255,255,255,0.45);
-      background: rgba(255,255,255,0.24);
-      color: #fff;
-      font-size: 1.9rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.2s, transform 0.15s;
+      aspect-ratio: 1; border-radius: 16px; border: 2px solid rgba(255,255,255,0.45);
+      background: rgba(255,255,255,0.24); color: #fff; font-size: 1.9rem;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
     }
-    .mem-card.flipped, .mem-card.matched {
-      background: #FFFDF8;
-      color: #1F2933;
-      transform: scale(1.04);
-    }
-    .mem-card.matched {
-      background: #FFD166;
-      border-color: #FFF;
-    }
+    .mem-card.flipped, .mem-card.matched { background: #FFFDF8; color: #1F2933; }
+    .mem-card.matched { background: #FFD166; border-color: #FFF; }
 
     .toast {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #1F2933;
-      color: #FFD166;
-      padding: 11px 20px;
-      border-radius: 99px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      z-index: 500;
-      display: none;
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: #1F2933; color: #FFD166; padding: 11px 20px; border-radius: 99px;
+      font-size: 0.9rem; font-weight: 700; z-index: 500; display: none;
       box-shadow: 0 8px 24px rgba(0,0,0,0.22);
     }
-
-    .hint-small {
-      font-size: 0.8rem;
-      opacity: 0.9;
-      margin-top: 12px;
-    }
+    .hint-small { font-size: 0.8rem; opacity: 0.9; margin-top: 12px; }
   </style>
 </head>
 <body>
@@ -527,7 +260,7 @@
     </header>
 
     <div id="warnBanner" class="warn-banner">
-      ⚠️ <strong>Ricorda Ale:</strong> tieni aperta l'app (usa <em>"Vado a dormire"</em>) e alza il volume del telefono prima di dormire!
+      ⚠️ <strong>Ricorda Ale:</strong> hai chiuso o messo in pausa l'app! Usa <em>"Vado a dormire"</em> e alza il volume prima di dormire così la sveglia suonerà di sicuro!
     </div>
 
     <div class="clock-card">
@@ -540,6 +273,11 @@
       <button class="btn btn-secondary" onclick="enterNightMode()">🌙 Vado a dormire</button>
       <button class="btn btn-accent" onclick="openNfcModal()">📲 Setup NFC &amp; Comandi</button>
       <button class="btn btn-outline" onclick="testAlarm()">🔔 Testa sveglia</button>
+    </div>
+
+    <div class="notif-bar">
+      <span id="notifStatusText">🔔 Notifiche promemoria</span>
+      <button class="btn btn-outline" style="padding:7px 12px; font-size:0.78rem; box-shadow:none;" onclick="requestNotifPermission()" id="notifBtn">Attiva</button>
     </div>
 
     <div class="section-title">
@@ -575,11 +313,11 @@
         <label for="alarmSound">Suoneria (Web Audio forte)</label>
         <div style="display:flex; gap:8px;">
           <select id="alarmSound" style="flex:1;">
-            <option value="melodia">☀️ Melodia Allegra (Crescente)</option>
+            <option value="melodia">☀️ Melodia Allegra</option>
             <option value="energica">⚜️ Energica Scout</option>
             <option value="clinica">🩺 Beep Sveglia Forte</option>
           </select>
-          <button type="button" class="btn btn-outline" onclick="previewSelectedSound()">▶</button>
+          <button type="button" class="btn btn-outline" onclick="previewSelectedSound()" style="flex-shrink:0;">▶</button>
         </div>
       </div>
 
@@ -604,7 +342,7 @@
     <div class="modal">
       <h2>Setup NFC &amp; Comandi (iPhone)</h2>
       <p style="font-size:0.88rem; color:var(--muted); margin-top:0;">
-        Usa questi link nell'app <strong>Comandi</strong> dell'iPhone (<em>Automazione → + → NFC → Esegui immediatamente → Apri URL</em>) così basta appoggiare il telefono al tag senza toccare nessun banner!
+        Usa questi link nell'app <strong>Comandi</strong> (<em>Automazione → + → NFC → Esegui immediatamente → Apri URL</em>). Ogni tag viene segnato come collegato appena lo provi o premendo <strong>Segna OK</strong>.
       </p>
 
       <div class="field">
@@ -614,6 +352,10 @@
           <option value="seq2">Sequenza: Bagno + Cucina (2 tag)</option>
           <option value="seq3">Sequenza: Bagno + Cucina + Ingresso (3 tag)</option>
         </select>
+      </div>
+
+      <div id="nfcSummaryBadge" style="background:#D8F3DC; color:#1B4332; font-weight:800; font-size:0.88rem; padding:10px 14px; border-radius:12px; margin-bottom:12px; text-align:center;">
+        Tag collegati: 0
       </div>
 
       <div id="nfcLinksContainer"></div>
@@ -639,7 +381,6 @@
     <div style="font-size:1.25rem; font-weight:800; margin-bottom:6px;" id="ringLabel">Sveglia!</div>
     <div class="ring-msg" id="ringMsg">Estote Parati!</div>
 
-    <!-- Area Missione NFC -->
     <div id="missionNfcArea" style="display:none; width:100%; max-width:340px;">
       <div style="background:rgba(255,255,255,0.14); border-radius:16px; padding:16px; margin-bottom:14px;">
         <div style="font-size:1.05rem; font-weight:700;" id="nfcPromptTitle">Alzati e tocca il Tag NFC!</div>
@@ -653,13 +394,11 @@
       </button>
     </div>
 
-    <!-- Area Missione Memory -->
     <div id="missionMemoryArea" style="display:none; width:100%;">
       <div style="font-size:0.95rem; font-weight:700;">Trova tutte le coppie Vet &amp; Scout!</div>
       <div class="memory-grid" id="memoryGrid"></div>
     </div>
 
-    <!-- Area Semplice -->
     <div id="missionSimpleArea" style="display:none; width:100%; max-width:300px;">
       <button class="btn btn-accent btn-full" style="padding:18px; font-size:1.15rem;" onclick="stopAlarm()">
         Ferma Sveglia ☀️
@@ -672,30 +411,11 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // ==========================================
-    // PERSONALIZZAZIONE VET & CAPO SCOUT
-    // ==========================================
     const MEMORY_ICONS = ['🐶', '🩺', '📚', '⚜️', '🏕️', '🧭'];
 
     const DEFAULT_ALARMS = [
-      {
-        id: 1,
-        time: '07:15',
-        label: 'Lezione & Studio Vet 📚🐾',
-        days: [1, 2, 3, 4, 5],
-        sound: 'melodia',
-        mission: 'nfc',
-        enabled: true
-      },
-      {
-        id: 2,
-        time: '06:30',
-        label: 'Uscita di Reparto ⚜️🏕️',
-        days: [6, 0],
-        sound: 'energica',
-        mission: 'memory',
-        enabled: false
-      }
+      { id: 1, time: '07:15', label: 'Lezione & Studio Vet 📚🐾', days: [1, 2, 3, 4, 5], sound: 'melodia', mission: 'nfc', enabled: true },
+      { id: 2, time: '06:30', label: 'Uscita di Reparto ⚜️🏕️', days: [6, 0], sound: 'energica', mission: 'memory', enabled: false }
     ];
 
     const WAKE_MESSAGES = [
@@ -708,6 +428,7 @@
     const DAY_NAMES = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
     const STORAGE_KEY = 'svegliale_vet_scout_alarms_v1';
     const NFC_MODE_KEY = 'svegliale_nfc_mode_v1';
+    const NFC_LINKED_KEY = 'svegliale_nfc_linked_v1';
     const RING_STATE_KEY = 'svegliale_active_ring_v1';
 
     let alarms = loadAlarms();
@@ -717,33 +438,80 @@
     let lastTriggeredKey = '';
     let wakeLock = null;
     let selectedDays = [1, 2, 3, 4, 5];
+    let memCards = [], memFlipped = [], memMatched = 0;
 
-    // Stato Memory
-    let memCards = [];
-    let memFlipped = [];
-    let memMatched = 0;
-
-    // ==========================================
-    // AVVIO E CLOCK
-    // ==========================================
     function init() {
       renderDaysSelector();
       renderAlarms();
       updateClock();
       setInterval(updateClock, 1000);
       loadNfcSettings();
+      updateNotifUI();
       handleNfcUrlParam();
 
       document.addEventListener('visibilitychange', () => {
-        const warn = document.getElementById('warnBanner');
-        if (document.hidden) {
-          warn.style.display = 'block';
+        if (document.hidden && alarms.some(a => a.enabled)) {
+          document.getElementById('warnBanner').style.display = 'block';
+          sendLocalNotification(
+            '⚠️ SvegliAle! in pausa',
+            'Riapri l’app e premi "Vado a dormire" così la sveglia suonerà di sicuro!'
+          );
         }
       });
 
       setupEmergencyHold();
     }
 
+    // NOTIFICHE LOCALI
+    function updateNotifUI() {
+      const statusEl = document.getElementById('notifStatusText');
+      const btn = document.getElementById('notifBtn');
+      if (!('Notification' in window)) {
+        statusEl.textContent = '🔕 Notifiche non supportate qui';
+        btn.style.display = 'none';
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        statusEl.textContent = '✅ Notifiche attive';
+        btn.textContent = 'Testa';
+      } else if (Notification.permission === 'denied') {
+        statusEl.textContent = '⚠️ Notifiche bloccate in Impostazioni';
+        btn.style.display = 'none';
+      } else {
+        statusEl.textContent = '🔔 Avvisami se chiudo l’app';
+        btn.textContent = 'Attiva';
+      }
+    }
+
+    function requestNotifPermission() {
+      if (!('Notification' in window)) return;
+      if (Notification.permission === 'granted') {
+        sendLocalNotification('SvegliAle! 🐾⚜️', 'Notifiche funzionanti! Buona Caccia!');
+        return;
+      }
+      Notification.requestPermission().then(perm => {
+        updateNotifUI();
+        if (perm === 'granted') {
+          showToast('Notifiche attivate! 🔔');
+          sendLocalNotification('SvegliAle! 🐾⚜️', 'Ti avviserò se metti l’app in background!');
+        }
+      });
+    }
+
+    function sendLocalNotification(title, body) {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      try {
+        if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+          navigator.serviceWorker.ready.then(reg => {
+            reg.showNotification(title, { body, icon: './assets/icons/icon.png', tag: 'svegliale-bg' });
+          });
+        } else {
+          new Notification(title, { body, icon: './assets/icons/icon.png' });
+        }
+      } catch (e) {}
+    }
+
+    // CLOCK
     function updateClock() {
       const now = new Date();
       const hh = String(now.getHours()).padStart(2, '0');
@@ -770,21 +538,14 @@
       }
     }
 
-    // ==========================================
-    // GESTIONE SVEGLIE (LOCALSTORAGE)
-    // ==========================================
+    // SVEGLIE
     function loadAlarms() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         return raw ? JSON.parse(raw) : DEFAULT_ALARMS;
-      } catch (e) {
-        return DEFAULT_ALARMS;
-      }
+      } catch (e) { return DEFAULT_ALARMS; }
     }
-
-    function saveAlarmsToStorage() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(alarms));
-    }
+    function saveAlarmsToStorage() { localStorage.setItem(STORAGE_KEY, JSON.stringify(alarms)); }
 
     function renderAlarms() {
       const list = document.getElementById('alarmsList');
@@ -800,7 +561,6 @@
         const daysLabel = a.days.length === 7 ? 'Ogni giorno'
           : a.days.length === 0 ? 'Una volta'
           : a.days.map(d => DAY_NAMES[d]).join(', ');
-
         const missionBadge = a.mission === 'nfc'
           ? `<span class="badge badge-nfc">🏷️ Tag NFC</span>`
           : a.mission === 'memory'
@@ -850,18 +610,13 @@
     }
 
     function renderDaysSelector() {
-      const container = document.getElementById('daysSelector');
-      container.innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => `
+      document.getElementById('daysSelector').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => `
         <button type="button" class="day-btn ${selectedDays.includes(d) ? 'active' : ''}" onclick="toggleDay(${d})">${DAY_NAMES[d]}</button>
       `).join('');
     }
 
     function toggleDay(d) {
-      if (selectedDays.includes(d)) {
-        selectedDays = selectedDays.filter(x => x !== d);
-      } else {
-        selectedDays.push(d);
-      }
+      selectedDays = selectedDays.includes(d) ? selectedDays.filter(x => x !== d) : [...selectedDays, d];
       renderDaysSelector();
     }
 
@@ -901,80 +656,55 @@
           a.sound = sound; a.mission = mission; a.enabled = true;
         }
       } else {
-        alarms.push({
-          id: Date.now(), time, label, days: [...selectedDays],
-          sound, mission, enabled: true
-        });
+        alarms.push({ id: Date.now(), time, label, days: [...selectedDays], sound, mission, enabled: true });
       }
-
       saveAlarmsToStorage();
       renderAlarms();
       closeModal('alarmModal');
       showToast('Sveglia salvata! ⚜️');
     }
 
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
-    }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-    // ==========================================
-    // AUDIO WEB API (SUONERIE FORTI)
-    // ==========================================
+    // AUDIO
     function ensureAudioCtx() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
     }
-
     function playTone(freq, duration, type = 'triangle', gainVal = 0.45, startOffset = 0) {
       ensureAudioCtx();
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.value = freq;
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      osc.type = type; osc.frequency.value = freq;
+      osc.connect(gain); gain.connect(audioCtx.destination);
       const t = audioCtx.currentTime + startOffset;
       gain.gain.setValueAtTime(0.001, t);
       gain.gain.linearRampToValueAtTime(gainVal, t + 0.02);
       gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
-      osc.start(t);
-      osc.stop(t + duration + 0.05);
+      osc.start(t); osc.stop(t + duration + 0.05);
     }
-
     function playSoundPattern(soundType) {
       if (soundType === 'melodia') {
-        const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
-        notes.forEach((n, i) => playTone(n, 0.22, 'triangle', 0.55, i * 0.22));
+        [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5].forEach((n, i) => playTone(n, 0.22, 'triangle', 0.55, i * 0.22));
       } else if (soundType === 'energica') {
-        const notes = [440, 554.37, 659.25, 880, 659.25, 880];
-        notes.forEach((n, i) => playTone(n, 0.18, 'square', 0.3, i * 0.18));
+        [440, 554.37, 659.25, 880, 659.25, 880].forEach((n, i) => playTone(n, 0.18, 'square', 0.3, i * 0.18));
       } else {
         playTone(980, 0.15, 'sawtooth', 0.35, 0);
         playTone(980, 0.15, 'sawtooth', 0.35, 0.22);
         playTone(1180, 0.22, 'sawtooth', 0.4, 0.44);
       }
     }
-
     function startAlarmSound(soundType) {
       playSoundPattern(soundType);
       soundTimer = setInterval(() => playSoundPattern(soundType), 1600);
     }
+    function stopAlarmSound() { if (soundTimer) { clearInterval(soundTimer); soundTimer = null; } }
+    function previewSelectedSound() { playSoundPattern(document.getElementById('alarmSound').value); }
 
-    function stopAlarmSound() {
-      if (soundTimer) { clearInterval(soundTimer); soundTimer = null; }
-    }
-
-    function previewSelectedSound() {
-      playSoundPattern(document.getElementById('alarmSound').value);
-    }
-
-    // ==========================================
-    // ATTIVAZIONE & SPEGNIMENTO SVEGLIA
-    // ==========================================
+    // SVEGLIA IN CORSO
     function triggerAlarm(alarm) {
       activeAlarm = alarm;
       localStorage.setItem(RING_STATE_KEY, JSON.stringify({ id: alarm.id, progress: [] }));
-
       document.getElementById('ringTime').textContent = alarm.time;
       document.getElementById('ringLabel').textContent = alarm.label;
       document.getElementById('ringMsg').textContent = WAKE_MESSAGES[Math.floor(Math.random() * WAKE_MESSAGES.length)];
@@ -997,62 +727,73 @@
       startAlarmSound(alarm.sound);
     }
 
-    function testAlarm() {
-      const sample = alarms[0] || DEFAULT_ALARMS[0];
-      triggerAlarm(sample);
-    }
-
+    function testAlarm() { triggerAlarm(alarms[0] || DEFAULT_ALARMS[0]); }
     function stopAlarm() {
-      stopAlarmSound();
-      activeAlarm = null;
+      stopAlarmSound(); activeAlarm = null;
       localStorage.removeItem(RING_STATE_KEY);
       document.getElementById('ringOverlay').classList.remove('open');
       showToast('Bravissima Ale! Buona giornata! 🐾⚜️');
     }
 
-    // ==========================================
-    // LOGICA NFC MULTI-TAG & COMANDI IPHONE
-    // ==========================================
+    // NFC + LISTA TAG COLLEGATI
     function getRequiredTags() {
       const mode = localStorage.getItem(NFC_MODE_KEY) || 'any';
       if (mode === 'seq2') return ['bagno', 'cucina'];
       if (mode === 'seq3') return ['bagno', 'cucina', 'ingresso'];
       return [];
     }
-
-    function openNfcModal() {
+    function getLinkedTags() {
+      try { return JSON.parse(localStorage.getItem(NFC_LINKED_KEY)) || []; } catch (e) { return []; }
+    }
+    function toggleTagLinked(param) {
+      let linked = getLinkedTags();
+      linked = linked.includes(param) ? linked.filter(t => t !== param) : [...linked, param];
+      localStorage.setItem(NFC_LINKED_KEY, JSON.stringify(linked));
       renderNfcLinks();
-      document.getElementById('nfcModal').classList.add('open');
+      showToast(linked.includes(param) ? `Tag "${param}" segnato come collegato ✅` : `Tag "${param}" scollegato`);
     }
 
-    function loadNfcSettings() {
-      document.getElementById('nfcModeSelect').value = localStorage.getItem(NFC_MODE_KEY) || 'any';
-    }
-
+    function openNfcModal() { renderNfcLinks(); document.getElementById('nfcModal').classList.add('open'); }
+    function loadNfcSettings() { document.getElementById('nfcModeSelect').value = localStorage.getItem(NFC_MODE_KEY) || 'any'; }
     function saveNfcSettings() {
       localStorage.setItem(NFC_MODE_KEY, document.getElementById('nfcModeSelect').value);
-      renderNfcLinks();
-      showToast('Impostazioni NFC salvate');
+      renderNfcLinks(); showToast('Impostazioni NFC salvate');
     }
 
     function renderNfcLinks() {
       const base = window.location.origin + window.location.pathname;
       const mode = localStorage.getItem(NFC_MODE_KEY) || 'any';
+      const linked = getLinkedTags();
       const tags = mode === 'any'
         ? [{ name: 'Tag Universale (Bagno/Cucina)', param: 'stop' }]
         : mode === 'seq2'
         ? [{ name: '1° Tag — Bagno', param: 'bagno' }, { name: '2° Tag — Cucina', param: 'cucina' }]
         : [{ name: '1° Tag — Bagno', param: 'bagno' }, { name: '2° Tag — Cucina', param: 'cucina' }, { name: '3° Tag — Ingresso', param: 'ingresso' }];
 
+      const linkedCount = tags.filter(t => linked.includes(t.param)).length;
+      const badge = document.getElementById('nfcSummaryBadge');
+      if (badge) {
+        badge.textContent = `Tag NFC collegati: ${linkedCount} su ${tags.length}`;
+        badge.style.background = linkedCount === tags.length ? '#D8F3DC' : '#FFF3CD';
+        badge.style.color = linkedCount === tags.length ? '#1B4332' : '#7A4B00';
+      }
+
       document.getElementById('nfcLinksContainer').innerHTML = tags.map(t => {
         const url = `${base}?nfc=${t.param}`;
+        const isLinked = linked.includes(t.param);
         return `
-          <div class="nfc-box">
-            <div style="font-weight:700; font-size:0.9rem; color:var(--scout);">🏷️ ${t.name}</div>
+          <div class="nfc-box" style="border-color:${isLinked ? '#2D6A4F' : 'rgba(27,153,139,0.2)'};">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div style="font-weight:800; font-size:0.9rem; color:var(--scout);">🏷️ ${t.name}</div>
+              <span style="font-size:0.75rem; font-weight:800; padding:3px 9px; border-radius:99px; background:${isLinked ? '#D8F3DC' : '#FFE5E5'}; color:${isLinked ? '#1B4332' : '#B91C1C'};">
+                ${isLinked ? '✅ Collegato' : '⏳ Da collegare'}
+              </span>
+            </div>
             <div class="nfc-url">${url}</div>
-            <button class="btn btn-secondary btn-full" style="padding:8px; font-size:0.85rem;" onclick="copyText('${url}')">
-              📋 Copia URL per Comandi
-            </button>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-secondary" style="flex:1; padding:8px; font-size:0.82rem;" onclick="copyText('${url}')">📋 Copia URL</button>
+              <button class="btn btn-outline" style="padding:8px 10px; font-size:0.82rem;" onclick="toggleTagLinked('${t.param}')">${isLinked ? 'Scollega' : 'Segna OK'}</button>
+            </div>
           </div>
         `;
       }).join('');
@@ -1062,30 +803,31 @@
       const params = new URLSearchParams(window.location.search);
       const nfcVal = params.get('nfc');
       if (!nfcVal) return;
-
       window.history.replaceState({}, document.title, window.location.pathname);
       processNfcTag(nfcVal.toLowerCase());
     }
 
     function processNfcTag(tagName) {
+      let linked = getLinkedTags();
+      if (!linked.includes(tagName)) {
+        linked.push(tagName);
+        localStorage.setItem(NFC_LINKED_KEY, JSON.stringify(linked));
+      }
+
       const req = getRequiredTags();
       let state = null;
       try { state = JSON.parse(localStorage.getItem(RING_STATE_KEY)); } catch (e) {}
 
       if (tagName === 'stop' || req.length === 0) {
-        stopAlarm();
-        showToast('Tag NFC letto! Sveglia spenta! 🐾⚜️');
-        return;
+        stopAlarm(); showToast('Tag NFC letto! Sveglia spenta! 🐾⚜️'); return;
       }
-
       if (!state) state = { progress: [] };
       if (!state.progress.includes(tagName)) state.progress.push(tagName);
       localStorage.setItem(RING_STATE_KEY, JSON.stringify(state));
 
       const remaining = req.filter(t => !state.progress.includes(t));
       if (remaining.length === 0) {
-        stopAlarm();
-        showToast('Tutti i tag completati! Sveglia spenta! ⚜️');
+        stopAlarm(); showToast('Tutti i tag completati! Sveglia spenta! ⚜️');
       } else {
         updateNfcProgressUI(state.progress);
         showToast(`Tag "${tagName}" OK! Mancano: ${remaining.join(', ')}`);
@@ -1095,10 +837,7 @@
     function updateNfcProgressUI(progressArr = null) {
       const req = getRequiredTags();
       const el = document.getElementById('nfcProgressText');
-      if (req.length === 0) {
-        el.textContent = 'Tocca il tuo Tag NFC lontano dal letto per spegnermi.';
-        return;
-      }
+      if (req.length === 0) { el.textContent = 'Tocca il tuo Tag NFC lontano dal letto per spegnermi.'; return; }
       let prog = progressArr;
       if (!prog) {
         try { prog = (JSON.parse(localStorage.getItem(RING_STATE_KEY)) || {}).progress || []; } catch (e) { prog = []; }
@@ -1111,8 +850,7 @@
       const req = getRequiredTags();
       if (req.length === 0) { processNfcTag('stop'); return; }
       const prog = (JSON.parse(localStorage.getItem(RING_STATE_KEY)) || {}).progress || [];
-      const next = req.find(t => !prog.includes(t)) || req[0];
-      processNfcTag(next);
+      processNfcTag(req.find(t => !prog.includes(t)) || req[0]);
     }
 
     function setupEmergencyHold() {
@@ -1122,10 +860,7 @@
         btn.textContent = 'Tieni premuto...';
         timer = setTimeout(() => { stopAlarm(); btn.textContent = 'Tieni premuto 3 sec (Emergenza)'; }, 3000);
       };
-      const cancel = () => {
-        clearTimeout(timer);
-        btn.textContent = 'Tieni premuto 3 sec (Emergenza)';
-      };
+      const cancel = () => { clearTimeout(timer); btn.textContent = 'Tieni premuto 3 sec (Emergenza)'; };
       btn.addEventListener('touchstart', start, { passive: true });
       btn.addEventListener('touchend', cancel);
       btn.addEventListener('mousedown', start);
@@ -1133,39 +868,26 @@
       btn.addEventListener('mouseleave', cancel);
     }
 
-    // ==========================================
-    // GIOCO MEMORY VET & SCOUT
-    // ==========================================
+    // MEMORY
     function setupMemoryGame() {
       memCards = [...MEMORY_ICONS, ...MEMORY_ICONS].sort(() => Math.random() - 0.5);
-      memFlipped = [];
-      memMatched = 0;
-
-      const grid = document.getElementById('memoryGrid');
-      grid.innerHTML = memCards.map((icon, idx) => `
+      memFlipped = []; memMatched = 0;
+      document.getElementById('memoryGrid').innerHTML = memCards.map((_, idx) => `
         <button class="mem-card" data-idx="${idx}" onclick="flipCard(${idx})">❓</button>
       `).join('');
     }
-
     function flipCard(idx) {
       const cards = document.querySelectorAll('.mem-card');
       const card = cards[idx];
       if (card.classList.contains('flipped') || card.classList.contains('matched') || memFlipped.length >= 2) return;
-
-      card.classList.add('flipped');
-      card.textContent = memCards[idx];
+      card.classList.add('flipped'); card.textContent = memCards[idx];
       memFlipped.push({ idx, icon: memCards[idx] });
-
       if (memFlipped.length === 2) {
         const [a, b] = memFlipped;
         if (a.icon === b.icon) {
-          cards[a.idx].classList.add('matched');
-          cards[b.idx].classList.add('matched');
-          memMatched++;
-          memFlipped = [];
-          if (memMatched === MEMORY_ICONS.length) {
-            setTimeout(stopAlarm, 500);
-          }
+          cards[a.idx].classList.add('matched'); cards[b.idx].classList.add('matched');
+          memMatched++; memFlipped = [];
+          if (memMatched === MEMORY_ICONS.length) setTimeout(stopAlarm, 500);
         } else {
           setTimeout(() => {
             cards[a.idx].classList.remove('flipped'); cards[a.idx].textContent = '❓';
@@ -1176,9 +898,7 @@
       }
     }
 
-    // ==========================================
-    // MODALITÀ NOTTE (SCREEN WAKE LOCK)
-    // ==========================================
+    // MODALITÀ NOTTE
     async function enterNightMode() {
       ensureAudioCtx();
       document.getElementById('nightOverlay').classList.add('open');
@@ -1191,31 +911,21 @@
         document.getElementById('nightStatus').textContent = 'Tieni lo schermo acceso e il volume alto! Buonanotte! 🌙';
       }
     }
-
     function exitNightMode() {
       document.getElementById('nightOverlay').classList.remove('open');
       if (wakeLock) { wakeLock.release(); wakeLock = null; }
     }
 
-    // ==========================================
-    // UTILITY
-    // ==========================================
     function copyText(text) {
-      navigator.clipboard.writeText(text).then(() => {
-        showToast('URL copiato! Incollalo in Comandi 📲');
-      }).catch(() => {
-        showToast('Seleziona e copia il link manualmente');
-      });
+      navigator.clipboard.writeText(text).then(() => showToast('URL copiato! Incollalo in Comandi 📲'))
+        .catch(() => showToast('Seleziona e copia il link manualmente'));
     }
-
     function showToast(msg) {
       const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.style.display = 'block';
+      t.textContent = msg; t.style.display = 'block';
       clearTimeout(window.__toastTimer);
       window.__toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
     }
-
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
@@ -1223,7 +933,6 @@
     init();
   </script>
 
-  <!-- Service Worker PWA -->
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {

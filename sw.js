@@ -1,4 +1,4 @@
-const CACHE_NAME = 'svegliale-vet-scout-v4';
+const CACHE_NAME = 'svegliale-vet-scout-v6';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
