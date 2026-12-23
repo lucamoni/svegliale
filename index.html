@@ -31,31 +31,11 @@
     <main id="tabToday" class="tab-view active">
       <!-- HERO BUONGIORNO -->
       <section class="hero-card" id="heroCard">
-        <div class="hero-badge" id="todayStatusBadge">🎄 Buon Natale Ale! 💙</div>
+        <div class="hero-badge" id="todayStatusBadge">☀️ Buongiorno Ale! 💙</div>
         <div class="hero-greeting" id="heroGreeting">Buongiorno more! 💙</div>
         <div class="hero-time" id="liveClock">07:15</div>
         <div class="hero-date" id="liveDate">...</div>
         <p class="hero-quote" id="dailyQuote">Buongiorno more! Un bel respiro, un caffè caldo e oggi spacchi tutto! 💙☕</p>
-      </section>
-
-      <!-- CARD REGALO DI NATALE + DOWNLOAD ALARMK -->
-      <section class="card xmas-card">
-        <div class="xmas-top">
-          <span class="xmas-icon">🎄🎁</span>
-          <div>
-            <h2>Buon Natale more! 💙</h2>
-            <p class="xmas-sub">Il tuo piccolo trucco per battere il piumone ogni mattina</p>
-          </div>
-        </div>
-        <p class="card-desc">
-          Per far funzionare il tuo <strong>Tag NFC</strong> senza sbatti (anche a schermo bloccato e in silenzioso), scarica <strong>AlarmK</strong>: è gratis, senza pubblicità e senza account!
-        </p>
-        <a href="https://apps.apple.com/app/id6772219821"
-           target="_blank"
-           rel="noopener"
-           class="btn btn-accent btn-full btn-lg">
-          📲 Scarica AlarmK (Gratis su App Store)
-        </a>
       </section>
 
       <!-- SERIE & SETTIMANA -->
@@ -94,7 +74,7 @@
 
     <!-- ==================== TAB 2: REGALO & SETUP ==================== -->
     <section id="tabGift" class="tab-view">
-      <div class="card gift-letter">
+      <div class="card gift-letter" id="giftLetterCard">
         <div class="letter-emoji">🎄✨💙</div>
         <h2>Buon Natale Ale!</h2>
         <p class="letter-text">
@@ -132,8 +112,8 @@
       <span class="tab-lbl">Buongiorno</span>
     </button>
     <button type="button" class="tab-btn" data-tab="tabGift" onclick="switchTab('tabGift')">
-      <span class="tab-ico">🎄</span>
-      <span class="tab-lbl">Regalo</span>
+      <span class="tab-ico" id="giftTabIco">🎄</span>
+      <span class="tab-lbl" id="giftTabLbl">Regalo</span>
     </button>
   </nav>
 

@@ -13,6 +13,12 @@ const MORNING_QUOTES = [
 
 const HISTORY_KEY = 'svegliale_regalo_history_v1';
 const WEEK_DAYS = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
+// Messaggi di Natale visibili fino al 6 gennaio 2027 alle 23:59:59
+const CHRISTMAS_END = new Date(2027, 0, 6, 23, 59, 59);
+
+function isChristmasActive(now = new Date()) {
+  return now <= CHRISTMAS_END;
+}
 
 function getIsoDate(d = new Date()) {
   const y = d.getFullYear();
@@ -71,11 +77,25 @@ function updateClock() {
   });
 }
 
+function applyChristmasVisibility(now = new Date()) {
+  const xmas = isChristmasActive(now);
+  const giftLetter = document.getElementById('giftLetterCard');
+  const giftIco = document.getElementById('giftTabIco');
+  const giftLbl = document.getElementById('giftTabLbl');
+
+  if (giftLetter) giftLetter.style.display = xmas ? '' : 'none';
+  if (giftIco) giftIco.textContent = xmas ? '🎄' : '📲';
+  if (giftLbl) giftLbl.textContent = xmas ? 'Regalo' : 'AlarmK';
+}
+
 function renderDashboard() {
+  const now = new Date();
+  applyChristmasVisibility(now);
+
   const hist = loadHistory();
-  const todayIso = getIsoDate();
+  const todayIso = getIsoDate(now);
   const todayTime = hist.days[todayIso];
-  const streak = computeStreak(hist.days);
+  const streak = computeStreak(hist.days, now);
   const total = Object.keys(hist.days).length;
   const best = Math.max(hist.bestStreak || 0, streak);
 
@@ -94,7 +114,7 @@ function renderDashboard() {
     if (checkinBtn) checkinBtn.textContent = '✅ Fatto oggi!';
   } else {
     hero.classList.remove('won');
-    badge.textContent = '🎄 Buon Natale Ale! 💙';
+    badge.textContent = '☀️ Buongiorno Ale! 💙';
     if (checkinBtn) checkinBtn.textContent = '💙 Sono sveglia!';
   }
 
