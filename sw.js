@@ -1,8 +1,13 @@
-const CACHE_NAME = 'svegliale-vet-scout-v6';
+const CACHE_NAME = 'svegliale-bright-v1';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './manifest.json',
+  './css/style.css',
+  './js/audio.js',
+  './js/memory.js',
+  './js/nfc.js',
+  './js/app.js',
   './assets/icons/icon.png'
 ];
 
