@@ -29,17 +29,13 @@ function toggleTagLinked(param) {
   linked = linked.includes(param) ? linked.filter(t => t !== param) : [...linked, param];
   localStorage.setItem(NFC_LINKED_KEY, JSON.stringify(linked));
   renderNfcLinks();
-  showToast(linked.includes(param) ? `Tag "${param}" segnato come collegato ✅` : `Tag "${param}" scollegato`);
-}
-
-function openNfcModal() {
-  renderNfcLinks();
-  document.getElementById('nfcModal').classList.add('open');
+  showToast(linked.includes(param) ? `Tag "${param}" collegato ✅` : `Tag "${param}" scollegato`);
 }
 
 function loadNfcSettings() {
   const sel = document.getElementById('nfcModeSelect');
   if (sel) sel.value = localStorage.getItem(NFC_MODE_KEY) || 'any';
+  renderNfcLinks();
 }
 
 function saveNfcSettings() {
@@ -55,7 +51,7 @@ function renderNfcLinks() {
   const mode = localStorage.getItem(NFC_MODE_KEY) || 'any';
   const linked = getLinkedTags();
   const tags = mode === 'any'
-    ? [{ name: 'Tag Universale (Bagno/Cucina)', param: 'stop' }]
+    ? [{ name: 'Tag Principale (Bagno/Cucina)', param: 'stop' }]
     : mode === 'seq2'
     ? [{ name: '1° Tag — Bagno', param: 'bagno' }, { name: '2° Tag — Cucina', param: 'cucina' }]
     : [{ name: '1° Tag — Bagno', param: 'bagno' }, { name: '2° Tag — Cucina', param: 'cucina' }, { name: '3° Tag — Ingresso', param: 'ingresso' }];
@@ -63,9 +59,7 @@ function renderNfcLinks() {
   const linkedCount = tags.filter(t => linked.includes(t.param)).length;
   const badge = document.getElementById('nfcSummaryBadge');
   if (badge) {
-    badge.textContent = `Tag NFC collegati: ${linkedCount} su ${tags.length}`;
-    badge.style.background = linkedCount === tags.length ? '#D8F3DC' : '#FFF3CD';
-    badge.style.color = linkedCount === tags.length ? '#1B4332' : '#7A4B00';
+    badge.textContent = `${linkedCount}/${tags.length} collegat${tags.length === 1 ? 'o' : 'i'}`;
   }
 
   const container = document.getElementById('nfcLinksContainer');
@@ -75,17 +69,15 @@ function renderNfcLinks() {
     const url = `${base}?nfc=${t.param}`;
     const isLinked = linked.includes(t.param);
     return `
-      <div class="nfc-box" style="border-color:${isLinked ? '#2D6A4F' : 'rgba(27,153,139,0.2)'};">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <div style="font-weight:800; font-size:0.9rem; color:var(--scout);">🏷️ ${t.name}</div>
-          <span style="font-size:0.75rem; font-weight:800; padding:3px 9px; border-radius:99px; background:${isLinked ? '#D8F3DC' : '#FFE5E5'}; color:${isLinked ? '#1B4332' : '#B91C1C'};">
-            ${isLinked ? '✅ Collegato' : '⏳ Da collegare'}
-          </span>
+      <div class="nfc-box ${isLinked ? 'linked' : ''}">
+        <div class="nfc-box-top">
+          <div class="nfc-name">🏷️ ${t.name}</div>
+          <span class="nfc-state">${isLinked ? '✅ Collegato' : 'Da collegare'}</span>
         </div>
         <div class="nfc-url">${escapeHtml(url)}</div>
-        <div style="display:flex; gap:8px;">
-          <button type="button" class="btn btn-secondary" style="flex:1; padding:8px; font-size:0.82rem;" data-copy-url="${escapeHtml(url)}" onclick="copyText(this.dataset.copyUrl)">📋 Copia URL</button>
-          <button type="button" class="btn btn-outline" style="padding:8px 10px; font-size:0.82rem;" onclick="toggleTagLinked('${t.param}')">${isLinked ? 'Scollega' : 'Segna OK'}</button>
+        <div class="nfc-actions">
+          <button type="button" class="btn btn-soft" data-copy-url="${escapeHtml(url)}" onclick="copyText(this.dataset.copyUrl)">📋 Copia URL</button>
+          <button type="button" class="btn btn-soft" onclick="toggleTagLinked('${t.param}')">${isLinked ? 'Scollega' : 'Segna OK'}</button>
         </div>
       </div>
     `;
@@ -105,6 +97,7 @@ function processNfcTag(tagName, fromUrl = false) {
   if (!linked.includes(tagName)) {
     linked.push(tagName);
     localStorage.setItem(NFC_LINKED_KEY, JSON.stringify(linked));
+    renderNfcLinks();
   }
 
   const req = getRequiredTags();

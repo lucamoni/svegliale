@@ -1,13 +1,13 @@
 {
   "name": "SvegliAle! — Futura Vet & Capo Scout",
   "short_name": "SvegliAle!",
-  "description": "Sveglia per una futura veterinaria e capo reparto con missione NFC e Memory Vet & Scout.",
+  "description": "Sveglia personalizzata per una futura veterinaria e capo reparto con missione NFC e Memory Vet & Scout.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#FFF9F0",
-  "theme_color": "#2D6A4F",
+  "background_color": "#FAF6EE",
+  "theme_color": "#1B4332",
   "icons": [
     {
       "src": "./assets/icons/icon.png",

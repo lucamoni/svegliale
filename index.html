@@ -7,60 +7,157 @@
 
   <!-- PWA & iPhone -->
   <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#2D6A4F">
+  <meta name="theme-color" content="#1B4332">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="SvegliAle!">
   <link rel="apple-touch-icon" href="./assets/icons/icon.png">
   <link rel="icon" type="image/png" href="./assets/icons/icon.png">
 
-  <!-- Stile Bright -->
   <link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>SvegliAle! <span>🐾⚜️</span></h1>
-      <p class="subtitle">Futura Vet &amp; Capo Reparto • Estote Parati!</p>
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-title">SvegliAle! <span class="brand-icons">🐾⚜️</span></div>
+        <div class="brand-sub">Futura Vet &amp; Capo Reparto</div>
+      </div>
+      <button type="button" class="icon-fab" onclick="openAlarmModal()" aria-label="Nuova sveglia" title="Nuova sveglia">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
     </header>
 
+    <!-- BANNER AVVISO BACKGROUND (chiusura rapida) -->
     <div id="warnBanner" class="warn-banner">
-      ⚠️ <strong>Ricorda Ale:</strong> hai chiuso o messo in pausa l'app! Usa <em>"Vado a dormire"</em> (oppure sincronizza con <em>📲 iPhone</em>) e alza il volume prima di dormire così la sveglia suonerà di sicuro!
-    </div>
-
-    <div class="clock-card">
-      <div class="clock-time" id="liveClock">00:00:00</div>
-      <div class="clock-date" id="liveDate">...</div>
-      <div class="clock-pills">
-        <div class="next-alarm-pill" id="nextAlarmPill">Nessuna sveglia attiva</div>
-        <div class="streak-pill" id="streakPill" style="display:none;"></div>
+      <div class="warn-text">
+        <strong>App messa in pausa:</strong> prima di dormire attiva <em>Comodino</em> e alza il volume così la sveglia suonerà di sicuro.
       </div>
+      <button type="button" class="warn-close" onclick="dismissWarnBanner()" aria-label="Chiudi avviso">✕</button>
     </div>
 
-    <div class="quick-actions">
-      <button class="btn btn-primary" onclick="openAlarmModal()">➕ Nuova sveglia</button>
-      <button class="btn btn-secondary" onclick="enterNightMode()">🌙 Vado a dormire</button>
-      <button class="btn btn-accent" onclick="openNfcModal()">🎁 Setup NFC &amp; Comandi</button>
-      <button class="btn btn-outline" onclick="testAlarm()">🔔 Testa sveglia</button>
-    </div>
+    <!-- ==================== TAB 1: SVEGLIE ==================== -->
+    <main id="tabAlarms" class="tab-view active">
+      <section class="hero-clock">
+        <div class="hero-greeting" id="heroGreeting">Buongiorno Ale ☀️</div>
+        <div class="hero-time">
+          <span id="liveClockHM">00:00</span><span class="hero-sec" id="liveClockS">:00</span>
+        </div>
+        <div class="hero-date" id="liveDate">...</div>
+        <div class="hero-pills">
+          <span class="pill pill-next" id="nextAlarmPill">Nessuna sveglia attiva</span>
+          <span class="pill pill-streak" id="streakPill" style="display:none;"></span>
+        </div>
+      </section>
 
-    <div class="notif-bar">
-      <span id="notifStatusText">🔔 Avvisami se chiudo l’app</span>
-      <button class="btn btn-outline btn-sm" onclick="requestNotifPermission()" id="notifBtn">Attiva</button>
-    </div>
+      <div class="section-header">
+        <h2>Le tue sveglie</h2>
+        <span class="count-chip" id="alarmCount">0 attive</span>
+      </div>
 
-    <div class="section-title">
-      <span>Le tue sveglie</span>
-      <span id="alarmCount">0 attive</span>
-    </div>
+      <div id="alarmsList" class="alarms-list"></div>
+    </main>
 
-    <div id="alarmsList"></div>
+    <!-- ==================== TAB 2: COMODINO ==================== -->
+    <section id="tabNight" class="tab-view">
+      <div class="card feature-card">
+        <div class="feature-emoji">🌙</div>
+        <h2>Modalità Comodino</h2>
+        <p class="card-desc">
+          Trasforma l'iPhone in una sveglia da comodino a schermo scuro: mantiene lo schermo attivo tutta la notte (<em>Wake Lock</em>) così la suoneria è sempre pronta.
+        </p>
+        <div class="night-preview-next" id="nightTabNext">Nessuna sveglia attiva</div>
+        <button type="button" class="btn btn-primary btn-full btn-lg" onclick="enterNightMode()">
+          🌙 Avvia Modalità Comodino
+        </button>
+        <p class="card-hint">Consiglio: collega l'iPhone al caricatore e tieni il volume suoneria alto.</p>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: TAG NFC & SETUP ==================== -->
+    <section id="tabNfc" class="tab-view">
+      <div class="card">
+        <div class="card-title-row">
+          <h2>🎁 Tag NFC</h2>
+          <span class="mini-badge" id="nfcSummaryBadge">0 collegati</span>
+        </div>
+        <p class="card-desc">
+          Collega il tuo Tag NFC in 3 passaggi per spegnere la sveglia alzandoti dal letto (senza banner da confermare):
+        </p>
+
+        <a id="icloudShortcutBtn"
+           href="https://www.icloud.com/shortcuts/e51704df9d1842cbaefc47294ceeafab"
+           target="_blank"
+           rel="noopener"
+           class="btn btn-accent btn-full shortcut-cta">
+          ⚡ Aggiungi Comando "Spegni sveglia"
+        </a>
+
+        <ol class="clean-steps">
+          <li>Tocca il pulsante qui sopra e premi <strong>Aggiungi comando rapido</strong>.</li>
+          <li>Apri <strong>Comandi Rapidi</strong> → <strong>Automazione</strong> → <strong>+</strong> → <strong>NFC</strong>.</li>
+          <li>Avvicina l'iPhone al tag, scegli <strong>Esegui immediatamente</strong> e seleziona <strong>"Spegni sveglia"</strong>.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h3 class="card-subtitle">Configurazione Multi-Tag</h3>
+        <div class="field">
+          <label for="nfcModeSelect">Quanti tag servono per spegnere?</label>
+          <select id="nfcModeSelect" onchange="saveNfcSettings()">
+            <option value="any">1 tag qualsiasi (consigliato)</option>
+            <option value="seq2">Sequenza 2 tag: Bagno → Cucina</option>
+            <option value="seq3">Sequenza 3 tag: Bagno → Cucina → Ingresso</option>
+          </select>
+        </div>
+        <div id="nfcLinksContainer"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-subtitle">Strumenti</h3>
+        <div class="tool-row">
+          <div>
+            <div class="tool-name">🔔 Prova la sveglia</div>
+            <div class="tool-sub">Testa subito suono e missione attiva</div>
+          </div>
+          <button type="button" class="btn btn-soft btn-sm" onclick="testAlarm()">Testa</button>
+        </div>
+        <div class="tool-row">
+          <div>
+            <div class="tool-name" id="notifStatusText">🔔 Avvisi in background</div>
+            <div class="tool-sub">Ti avvisa se chiudi l'app con sveglie attive</div>
+          </div>
+          <button type="button" class="btn btn-soft btn-sm" onclick="requestNotifPermission()" id="notifBtn">Attiva</button>
+        </div>
+      </div>
+    </section>
   </div>
 
-  <!-- MODALE CREA / MODIFICA SVEGLIA -->
+  <!-- BOTTOM TAB BAR (iOS-style) -->
+  <nav class="tabbar" aria-label="Navigazione principale">
+    <button type="button" class="tab-btn active" data-tab="tabAlarms" onclick="switchTab('tabAlarms')">
+      <span class="tab-ico">⏰</span>
+      <span class="tab-lbl">Sveglie</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tabNight" onclick="switchTab('tabNight')">
+      <span class="tab-ico">🌙</span>
+      <span class="tab-lbl">Comodino</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tabNfc" onclick="switchTab('tabNfc')">
+      <span class="tab-ico">🏷️</span>
+      <span class="tab-lbl">Tag NFC</span>
+    </button>
+  </nav>
+
+  <!-- BOTTOM SHEET CREA / MODIFICA SVEGLIA -->
   <div class="modal-backdrop" id="alarmModal" onclick="handleBackdropClick(event, 'alarmModal')">
     <div class="modal">
-      <h2 id="alarmModalTitle">Nuova sveglia</h2>
+      <div class="sheet-handle"></div>
+      <div class="modal-head">
+        <h2 id="alarmModalTitle">Nuova sveglia</h2>
+        <button type="button" class="close-x" onclick="closeModal('alarmModal')" aria-label="Chiudi">✕</button>
+      </div>
       <input type="hidden" id="editAlarmId" />
 
       <div class="field">
@@ -69,175 +166,126 @@
       </div>
 
       <div class="field">
-        <label for="alarmLabel">Nome sveglia</label>
+        <label for="alarmLabel">Etichetta</label>
         <input type="text" id="alarmLabel" placeholder="Es. Lezione &amp; Studio Vet 📚🐾" maxlength="60" />
       </div>
 
       <div class="field">
-        <label>Giorni della settimana <span class="label-hint">(nessuno = una volta)</span></label>
+        <div class="field-label-row">
+          <label>Ripetizione</label>
+          <div class="preset-chips">
+            <button type="button" class="preset-chip" onclick="applyDayPreset('weekdays')">Lun–Ven</button>
+            <button type="button" class="preset-chip" onclick="applyDayPreset('weekend')">Weekend</button>
+            <button type="button" class="preset-chip" onclick="applyDayPreset('all')">Tutti</button>
+            <button type="button" class="preset-chip" onclick="applyDayPreset('once')">1 volta</button>
+          </div>
+        </div>
         <div class="days-grid" id="daysSelector"></div>
       </div>
 
       <div class="field">
-        <label for="alarmSound">Suoneria (Web Audio forte)</label>
+        <label for="alarmSound">Suoneria</label>
         <div class="sound-row">
           <select id="alarmSound">
             <option value="melodia">☀️ Melodia Allegra</option>
             <option value="energica">⚜️ Energica Scout</option>
             <option value="clinica">🩺 Beep Sveglia Forte</option>
           </select>
-          <button type="button" class="btn btn-outline play-btn" id="previewSoundBtn" onclick="previewSelectedSound()" aria-label="Ascolta anteprima suoneria">▶</button>
+          <button type="button" class="btn btn-soft play-btn" id="previewSoundBtn" onclick="previewSelectedSound()" aria-label="Anteprima suoneria">▶</button>
         </div>
       </div>
 
       <div class="field">
-        <label for="alarmMission">Come si spegne la sveglia?</label>
+        <label for="alarmMission">Missione di spegnimento</label>
         <select id="alarmMission">
           <option value="nfc">🏷️ Tag NFC (lontano dal letto)</option>
-          <option value="memory">🧠 Gioco Memory Vet &amp; Scout</option>
+          <option value="memory">🧠 Memory Vet &amp; Scout</option>
           <option value="simple">✨ Semplice (Tasto Ferma)</option>
         </select>
       </div>
 
-      <label class="sync-checkbox-row" for="syncIosOnSave">
-        <input type="checkbox" id="syncIosOnSave" checked />
-        <span>📲 Crea anche la sveglia nell'app <strong>Orologio</strong> di iPhone (richiede il comando <em>Imposta SvegliAle</em>)</span>
-      </label>
-
       <div class="modal-footer-btns">
-        <button class="btn btn-outline" onclick="closeModal('alarmModal')">Annulla</button>
-        <button class="btn btn-primary" onclick="saveAlarm()">Salva</button>
+        <button type="button" class="btn btn-soft" onclick="closeModal('alarmModal')">Annulla</button>
+        <button type="button" class="btn btn-primary" onclick="saveAlarm()">Salva sveglia</button>
       </div>
+
+      <button type="button" id="deleteAlarmBtn" class="btn btn-danger-ghost btn-full" style="display:none; margin-top:10px;" onclick="deleteEditingAlarm()">
+        🗑️ Elimina questa sveglia
+      </button>
     </div>
   </div>
 
-  <!-- MODALE SETUP REGALO NFC & COMANDI (iPHONE) -->
-  <div class="modal-backdrop" id="nfcModal" onclick="handleBackdropClick(event, 'nfcModal')">
-    <div class="modal">
-      <h2>🎁 Setup NFC &amp; iPhone</h2>
-      <p class="modal-intro">
-        Ciao Ale! 🐾⚜️ Per un risveglio infallibile al 100% su iPhone (anche con schermo bloccato o telefono in silenzioso), colleghiamo l'app <strong>Orologio</strong> nativa a <strong>SvegliAle!</strong> con due Comandi Rapidi:
-      </p>
-
-      <div class="steps-card">
-        <div class="steps-title">1️⃣ Comando "Spegni sveglia" (già pronto!)</div>
-        <a id="icloudShortcutBtn"
-           href="https://www.icloud.com/shortcuts/e51704df9d1842cbaefc47294ceeafab"
-           target="_blank"
-           rel="noopener"
-           class="btn btn-accent btn-full shortcut-cta">
-          ⚡ Aggiungi Comando "Spegni sveglia"
-        </a>
-        <ol>
-          <li>Tocca il pulsante arancione qui sopra e premi <strong>Aggiungi comando rapido</strong>.</li>
-          <li>Apri <strong>Comandi Rapidi</strong> → scheda <strong>Automazione</strong> in basso → <strong>+</strong> → scegli <strong>NFC</strong>.</li>
-          <li>Avvicina l'iPhone al tag NFC che ti ho regalato, imposta <strong>Esegui immediatamente</strong> e collega <strong>"Spegni sveglia"</strong>.</li>
-        </ol>
-      </div>
-
-      <div class="steps-card">
-        <div class="steps-title">2️⃣ Comando "Imposta SvegliAle" (per il tasto 📲 iPhone)</div>
-        <p class="steps-desc">Permette di creare la sveglia nativa su iPhone direttamente quando salvi una sveglia qui:</p>
-        <ol>
-          <li>Apri <strong>Comandi Rapidi</strong> → tocca <strong>+</strong> e chiamalo esattamente <strong><code>Imposta SvegliAle</code></strong>.</li>
-          <li>Aggiungi l'azione <strong>Crea sveglia</strong> → imposta l'orario su <em>Input comando rapido</em> ed etichetta <code>SvegliAle!</code>.</li>
-          <li>Aggiungi l'azione <strong>Imposta volume</strong> al <strong>100%</strong>.</li>
-        </ol>
-      </div>
-
-      <div class="tip-card">
-        💡 <strong>Perché così è infallibile:</strong> la sveglia dell'app Orologio suona sempre al 100% anche in silenzioso o a schermo spento, e quando ti alzi per toccare il Tag NFC si spegne automaticamente e apre SvegliAle! per darti il buongiorno!
-      </div>
-
-      <details class="advanced-box">
-        <summary>⚙️ Opzioni avanzate (Multi-tag e URL diretti)</summary>
-        <div class="advanced-inner">
-          <div class="field">
-            <label for="nfcModeSelect">Modalità multi-tag</label>
-            <select id="nfcModeSelect" onchange="saveNfcSettings()">
-              <option value="any">Basta 1 tag qualsiasi per spegnere</option>
-              <option value="seq2">Sequenza: Bagno + Cucina (2 tag)</option>
-              <option value="seq3">Sequenza: Bagno + Cucina + Ingresso (3 tag)</option>
-            </select>
-          </div>
-          <div id="nfcSummaryBadge" class="nfc-summary">Tag NFC collegati: 0</div>
-          <div id="nfcLinksContainer"></div>
-        </div>
-      </details>
-
-      <button class="btn btn-primary btn-full" onclick="closeModal('nfcModal')">Fatto! Estote Parati! ⚜️</button>
-    </div>
-  </div>
-
-  <!-- OVERLAY MODALITÀ NOTTE -->
+  <!-- OVERLAY MODALITÀ COMODINO (OLED DARK) -->
   <div id="nightOverlay">
-    <div style="font-size:2rem; margin-bottom:6px;">🌙🐾⚜️</div>
-    <div class="night-clock" id="nightClock">00:00</div>
-    <div class="night-next" id="nightNextAlarm"></div>
-    <div class="night-note" id="nightStatus">Schermo sempre attivo (Wake Lock ON). Buonanotte Ale! 🌙</div>
-    <button class="btn btn-outline night-exit-btn" onclick="exitNightMode()">
-      Esci dalla modalità notte
-    </button>
+    <div class="night-content" id="nightContent">
+      <div class="night-icons">🌙 🐾 ⚜️</div>
+      <div class="night-clock" id="nightClock">00:00</div>
+      <div class="night-next" id="nightNextAlarm">Nessuna sveglia attiva</div>
+      <div class="night-note" id="nightStatus">Schermo attivo (Wake Lock ON) • Buonanotte Ale</div>
+    </div>
+    <div class="night-controls">
+      <button type="button" class="night-ctrl-btn" id="nightDimBtn" onclick="toggleNightDim()">🌑 Soffuso</button>
+      <button type="button" class="night-ctrl-btn night-ctrl-exit" onclick="exitNightMode()">Esci</button>
+    </div>
   </div>
 
   <!-- OVERLAY SVEGLIA IN CORSO -->
   <div id="ringOverlay">
-    <div class="ring-emoji">⏰🐾⚜️</div>
+    <div class="ring-emoji">⏰</div>
     <div class="ring-time" id="ringTime">07:15</div>
     <div class="ring-label" id="ringLabel">Sveglia!</div>
     <div class="ring-msg" id="ringMsg">Estote Parati!</div>
 
     <div id="missionNfcArea" class="mission-area" style="display:none; max-width:340px;">
       <div class="nfc-prompt-card">
-        <div style="font-size:1.05rem; font-weight:800;" id="nfcPromptTitle">Alzati e tocca il Tag NFC!</div>
-        <div style="font-size:0.88rem; opacity:0.92; margin-top:6px;" id="nfcProgressText"></div>
+        <div class="nfc-prompt-title" id="nfcPromptTitle">Alzati e tocca il Tag NFC!</div>
+        <div class="nfc-prompt-sub" id="nfcProgressText"></div>
       </div>
-      <button class="btn btn-accent btn-full" onclick="simulateNfcTap()" style="margin-bottom:10px;">
+      <button type="button" class="btn btn-accent btn-full" onclick="simulateNfcTap()" style="margin-bottom:10px;">
         🧪 Simula tocco NFC (Test)
       </button>
-      <button class="btn btn-outline btn-full emergency-btn" id="emergencyHoldBtn">
+      <button type="button" class="btn emergency-btn btn-full" id="emergencyHoldBtn">
         <span class="emergency-fill" id="emergencyFill"></span>
         <span class="emergency-label" id="emergencyLabel">Tieni premuto 3 sec (Emergenza)</span>
       </button>
     </div>
 
     <div id="missionMemoryArea" class="mission-area" style="display:none;">
-      <div class="memory-status" id="memoryStatus">Trova tutte le coppie Vet &amp; Scout! (0/6)</div>
+      <div class="memory-status" id="memoryStatus">Trova le coppie Vet &amp; Scout (0/6)</div>
       <div class="memory-grid" id="memoryGrid"></div>
     </div>
 
     <div id="missionSimpleArea" class="mission-area" style="display:none; max-width:300px;">
-      <button class="btn btn-accent btn-full" style="padding:18px; font-size:1.15rem;" onclick="stopAlarm(true)">
+      <button type="button" class="btn btn-accent btn-full btn-lg" onclick="stopAlarm(true)">
         Ferma Sveglia ☀️
       </button>
     </div>
 
-    <div class="hint-small">SvegliAle! • Futura Vet &amp; Capo Reparto</div>
+    <div class="hint-small">SvegliAle! • Estote Parati 🐾⚜️</div>
   </div>
 
-  <!-- OVERLAY BUONGIORNO (CELEBRAZIONE RISVEGLIO) -->
-  <div id="goodMorningOverlay">
+  <!-- OVERLAY BUONGIORNO -->
+  <div id="goodMorningOverlay" onclick="handleBackdropClick(event, 'goodMorningOverlay')">
     <div class="gm-card">
       <div class="gm-emoji">☀️🐾⚜️</div>
       <h2 class="gm-title">Buongiorno Ale!</h2>
       <div class="gm-badge" id="gmStreakBadge">🔥 1 giorno di fila!</div>
       <p class="gm-quote" id="gmQuote">Estote Parati, Capo! Il reparto (e il caffè) ti aspettano! ☕⚜️</p>
-      <button class="btn btn-primary btn-full" onclick="closeGoodMorning()">Inizia la giornata! 🚀</button>
+      <button type="button" class="btn btn-primary btn-full btn-lg" onclick="closeGoodMorning()">Inizia la giornata!</button>
     </div>
   </div>
 
+  <!-- TOAST CON UNDO -->
   <div class="toast" id="toast">
     <span id="toastText"></span>
     <button type="button" class="toast-undo-btn" id="toastUndoBtn" style="display:none;" onclick="undoLastDelete()">Annulla</button>
   </div>
 
-  <!-- Script modulari -->
   <script src="./js/audio.js"></script>
   <script src="./js/memory.js"></script>
   <script src="./js/nfc.js"></script>
   <script src="./js/app.js"></script>
 
-  <!-- Service Worker PWA -->
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {

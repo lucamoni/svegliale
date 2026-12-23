@@ -1,4 +1,4 @@
-const CACHE_NAME = 'svegliale-bright-v4';
+const CACHE_NAME = 'svegliale-bright-v5';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -7,8 +7,7 @@ const ASSETS_TO_CACHE = [
   './js/audio.js',
   './js/memory.js',
   './js/nfc.js',
-  './js/app.js',
-  './assets/icons/icon.png'
+  './js/app.js'
 ];
 
 self.addEventListener('install', (event) => {
@@ -34,7 +33,6 @@ self.addEventListener('fetch', (event) => {
   const reqUrl = new URL(event.request.url);
   if (reqUrl.origin !== self.location.origin) return;
 
-  // Per navigazioni con query (?nfc=stop), serviamo/aggiorniamo index.html senza duplicare chiavi in cache
   const isNavWithQuery = event.request.mode === 'navigate' && reqUrl.search;
 
   event.respondWith(
