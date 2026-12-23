@@ -7,21 +7,28 @@ const WAKE_MESSAGES = [
   'Estote Parati, Capo! Il reparto (e il caffè) ti aspettano! ☕⚜️',
   'Forza futura Doc! Ogni esame è un passo verso il camice! 🩺📚',
   'Zaino in spalla e stetoscopio pronto: si parte! 🐾🧭',
-  'Buona Caccia oggi, Ale! Niente pisolino! 🏕️☀️'
+  'Buona Caccia oggi, Ale! Niente pisolino! 🏕️☀️',
+  'Un passo alla volta: oggi spacchi tutto, futura veterinaria! 🐶🩺'
 ];
 
 const DAY_NAMES = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
 const STORAGE_KEY = 'svegliale_vet_scout_alarms_v1';
+const STREAK_KEY = 'svegliale_morning_streak_v1';
+const IOS_SHORTCUT_NAME = 'Imposta SvegliAle';
 
 let alarms = loadAlarms();
 let activeAlarm = null;
 let lastTriggeredKey = '';
 let wakeLock = null;
+let isNightMode = false;
 let selectedDays = [1, 2, 3, 4, 5];
+let lastDeletedAlarm = null;
 
 function init() {
+  unlockAudioOnFirstGesture();
   renderDaysSelector();
   renderAlarms();
+  updateStreakUI();
   updateClock();
   setInterval(updateClock, 1000);
   loadNfcSettings();
@@ -30,11 +37,22 @@ function init() {
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && alarms.some(a => a.enabled)) {
-      document.getElementById('warnBanner').style.display = 'block';
+      const banner = document.getElementById('warnBanner');
+      if (banner) banner.style.display = 'block';
       sendLocalNotification(
         '⚠️ SvegliAle! in pausa',
-        'Riapri l’app e premi "Vado a dormire" così la sveglia suonerà di sicuro!'
+        'Riapri l’app e premi "Vado a dormire" (o usa 📲 iPhone) così la sveglia suonerà di sicuro!'
       );
+    } else if (!document.hidden && isNightMode) {
+      requestWakeLock();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeModal('alarmModal');
+      closeModal('nfcModal');
+      closeGoodMorning();
     }
   });
 
@@ -53,12 +71,14 @@ function updateNotifUI() {
   if (Notification.permission === 'granted') {
     statusEl.textContent = '✅ Notifiche attive';
     btn.textContent = 'Testa';
+    btn.style.display = 'inline-flex';
   } else if (Notification.permission === 'denied') {
     statusEl.textContent = '⚠️ Notifiche bloccate in Impostazioni';
     btn.style.display = 'none';
   } else {
     statusEl.textContent = '🔔 Avvisami se chiudo l’app';
     btn.textContent = 'Attiva';
+    btn.style.display = 'inline-flex';
   }
 }
 
@@ -90,7 +110,49 @@ function sendLocalNotification(title, body) {
   } catch (e) {}
 }
 
-// Clock & prossimo allarme
+// Calcolo reale della prossima occorrenza di una sveglia
+function getNextOccurrence(alarm, now = new Date()) {
+  if (!alarm || !alarm.enabled || !alarm.time) return null;
+  const [hStr, mStr] = alarm.time.split(':');
+  const h = Number(hStr);
+  const m = Number(mStr);
+  if (Number.isNaN(h) || Number.isNaN(m)) return null;
+
+  for (let offset = 0; offset <= 7; offset++) {
+    const candidate = new Date(now);
+    candidate.setDate(now.getDate() + offset);
+    candidate.setHours(h, m, 0, 0);
+    if (candidate <= now) continue;
+    if (alarm.days.length === 0 || alarm.days.includes(candidate.getDay())) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
+function formatNextAlarmSummary(alarm, nextDate, now = new Date()) {
+  const diffMin = Math.max(1, Math.round((nextDate - now) / 60000));
+  const hours = Math.floor(diffMin / 60);
+  const mins = diffMin % 60;
+  const rel = hours >= 24
+    ? `tra ${Math.floor(hours / 24)}g ${hours % 24}h`
+    : hours > 0
+    ? `tra ${hours}h ${mins}m`
+    : `tra ${mins}m`;
+
+  const todayStr = now.toDateString();
+  const tomorrow = new Date(now);
+  tomorrow.setDate(now.getDate() + 1);
+  const dayLabel = nextDate.toDateString() === todayStr
+    ? 'Oggi'
+    : nextDate.toDateString() === tomorrow.toDateString()
+    ? 'Domani'
+    : DAY_NAMES[nextDate.getDay()];
+
+  return `⏰ ${dayLabel} ${alarm.time} (${rel})`;
+}
+
+// Clock & controllo sveglie (resistente al throttling di Safari iOS)
 function updateClock() {
   const now = new Date();
   const hh = String(now.getHours()).padStart(2, '0');
@@ -104,37 +166,75 @@ function updateClock() {
     weekday: 'long', day: 'numeric', month: 'long'
   });
 
-  if (ss === '00' && !activeAlarm) {
+  if (ss === '00') {
+    updateNextAlarmPill(now);
+  }
+
+  if (!activeAlarm) {
     const day = now.getDay();
     const key = `${now.toDateString()}-${currentHHMM}`;
     if (key !== lastTriggeredKey) {
-      const match = alarms.find(a => a.enabled && a.time === currentHHMM && (a.days.length === 0 || a.days.includes(day)));
+      const match = alarms.find(
+        a => a.enabled && a.time === currentHHMM && (a.days.length === 0 || a.days.includes(day))
+      );
       if (match) {
         lastTriggeredKey = key;
+        if (match.days.length === 0) {
+          match.enabled = false;
+          saveAlarmsToStorage();
+          renderAlarms();
+        }
         triggerAlarm(match);
       }
     }
   }
 }
 
-function updateNextAlarmPill() {
+function updateNextAlarmPill(now = new Date()) {
   const pill = document.getElementById('nextAlarmPill');
-  const active = alarms.filter(a => a.enabled).sort((a, b) => a.time.localeCompare(b.time));
-  if (active.length === 0) {
+  const nightNext = document.getElementById('nightNextAlarm');
+  const upcoming = alarms
+    .filter(a => a.enabled)
+    .map(a => ({ alarm: a, date: getNextOccurrence(a, now) }))
+    .filter(x => x.date !== null)
+    .sort((a, b) => a.date - b.date);
+
+  if (upcoming.length === 0) {
     pill.textContent = 'Nessuna sveglia attiva';
+    if (nightNext) nightNext.textContent = 'Nessuna sveglia attiva';
   } else {
-    pill.textContent = `⏰ Prossima: ${active[0].time} — ${active[0].label}`;
+    const best = upcoming[0];
+    const summary = formatNextAlarmSummary(best.alarm, best.date, now);
+    pill.textContent = `${summary} — ${best.alarm.label}`;
+    if (nightNext) nightNext.textContent = `${summary} • ${best.alarm.label}`;
   }
+}
+
+// Integrazione iOS Comandi Rapidi ("Imposta SvegliAle")
+function syncAlarmToIphone(time) {
+  if (!time) return;
+  const shortcutUrl = `shortcuts://run-shortcut?name=${encodeURIComponent(IOS_SHORTCUT_NAME)}&input=text&text=${encodeURIComponent(time)}`;
+  showToast(`Invio ${time} all'app Orologio di iPhone... 📲`);
+  setTimeout(() => {
+    window.location.href = shortcutUrl;
+  }, 150);
 }
 
 // Sveglie CRUD
 function loadAlarms() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : DEFAULT_ALARMS;
-  } catch (e) { return DEFAULT_ALARMS; }
+    const parsed = raw ? JSON.parse(raw) : DEFAULT_ALARMS;
+    return Array.isArray(parsed) ? parsed : DEFAULT_ALARMS;
+  } catch (e) {
+    return DEFAULT_ALARMS;
+  }
 }
-function saveAlarmsToStorage() { localStorage.setItem(STORAGE_KEY, JSON.stringify(alarms)); }
+
+function saveAlarmsToStorage() {
+  alarms.sort((a, b) => a.time.localeCompare(b.time));
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(alarms));
+}
 
 function renderAlarms() {
   const list = document.getElementById('alarmsList');
@@ -143,7 +243,7 @@ function renderAlarms() {
   updateNextAlarmPill();
 
   if (alarms.length === 0) {
-    list.innerHTML = `<div class="alarm-card" style="text-align:center;color:var(--muted);">Nessuna sveglia impostata. Tocca <strong>+ Nuova sveglia</strong>!</div>`;
+    list.innerHTML = `<div class="alarm-card" style="text-align:center;color:var(--muted);">Nessuna sveglia impostata. Tocca <strong>➕ Nuova sveglia</strong>!</div>`;
     return;
   }
 
@@ -161,7 +261,7 @@ function renderAlarms() {
       <div class="alarm-card ${a.enabled ? '' : 'disabled'}">
         <div class="alarm-top">
           <div>
-            <div class="alarm-time">${a.time}</div>
+            <div class="alarm-time">${escapeHtml(a.time)}</div>
             <div class="alarm-label">${escapeHtml(a.label || 'Sveglia')}</div>
           </div>
           <label class="switch">
@@ -174,8 +274,9 @@ function renderAlarms() {
           ${missionBadge}
         </div>
         <div class="alarm-actions">
-          <button class="btn btn-outline" onclick="openAlarmModal(${a.id})">✏️ Modifica</button>
-          <button class="btn btn-danger" onclick="deleteAlarm(${a.id})">🗑️ Elimina</button>
+          <button type="button" class="btn btn-ios" onclick="syncAlarmToIphone('${escapeHtml(a.time)}')" title="Imposta nell'app Orologio di iPhone">📲 iPhone</button>
+          <button type="button" class="btn btn-outline" onclick="openAlarmModal(${a.id})">✏️ Modifica</button>
+          <button type="button" class="btn btn-danger" onclick="deleteAlarm(${a.id})">🗑️</button>
         </div>
       </div>
     `;
@@ -193,10 +294,22 @@ function toggleAlarm(id) {
 }
 
 function deleteAlarm(id) {
+  const target = alarms.find(x => x.id === id);
+  if (!target) return;
+  lastDeletedAlarm = { ...target, days: [...target.days] };
   alarms = alarms.filter(x => x.id !== id);
   saveAlarmsToStorage();
   renderAlarms();
-  showToast('Sveglia eliminata');
+  showToast(`Sveglia ${target.time} eliminata`, true);
+}
+
+function undoLastDelete() {
+  if (!lastDeletedAlarm) return;
+  alarms.push(lastDeletedAlarm);
+  lastDeletedAlarm = null;
+  saveAlarmsToStorage();
+  renderAlarms();
+  showToast('Sveglia ripristinata! 🐾');
 }
 
 function renderDaysSelector() {
@@ -212,14 +325,17 @@ function toggleDay(d) {
 
 function openAlarmModal(id = null) {
   document.getElementById('editAlarmId').value = id || '';
+  const syncCheckbox = document.getElementById('syncIosOnSave');
   if (id) {
     const a = alarms.find(x => x.id === id);
+    if (!a) return;
     document.getElementById('alarmModalTitle').textContent = 'Modifica sveglia';
     document.getElementById('alarmTime').value = a.time;
     document.getElementById('alarmLabel').value = a.label;
     document.getElementById('alarmSound').value = a.sound;
     document.getElementById('alarmMission').value = a.mission;
     selectedDays = [...a.days];
+    if (syncCheckbox) syncCheckbox.checked = false;
   } else {
     document.getElementById('alarmModalTitle').textContent = 'Nuova sveglia';
     document.getElementById('alarmTime').value = '07:15';
@@ -227,6 +343,7 @@ function openAlarmModal(id = null) {
     document.getElementById('alarmSound').value = 'melodia';
     document.getElementById('alarmMission').value = 'nfc';
     selectedDays = [1, 2, 3, 4, 5];
+    if (syncCheckbox) syncCheckbox.checked = true;
   }
   renderDaysSelector();
   document.getElementById('alarmModal').classList.add('open');
@@ -238,12 +355,17 @@ function saveAlarm() {
   const label = document.getElementById('alarmLabel').value.trim() || 'Sveglia Ale! 🐾⚜️';
   const sound = document.getElementById('alarmSound').value;
   const mission = document.getElementById('alarmMission').value;
+  const shouldSyncIos = Boolean(document.getElementById('syncIosOnSave')?.checked);
 
   if (id) {
     const a = alarms.find(x => x.id === Number(id));
     if (a) {
-      a.time = time; a.label = label; a.days = [...selectedDays];
-      a.sound = sound; a.mission = mission; a.enabled = true;
+      a.time = time;
+      a.label = label;
+      a.days = [...selectedDays];
+      a.sound = sound;
+      a.mission = mission;
+      a.enabled = true;
     }
   } else {
     alarms.push({ id: Date.now(), time, label, days: [...selectedDays], sound, mission, enabled: true });
@@ -251,10 +373,24 @@ function saveAlarm() {
   saveAlarmsToStorage();
   renderAlarms();
   closeModal('alarmModal');
-  showToast('Sveglia salvata! ⚜️');
+
+  if (shouldSyncIos) {
+    syncAlarmToIphone(time);
+  } else {
+    showToast('Sveglia salvata! ⚜️');
+  }
 }
 
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function closeModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.remove('open');
+}
+
+function handleBackdropClick(event, id) {
+  if (event.target && event.target.id === id) {
+    closeModal(id);
+  }
+}
 
 // Attivazione & spegnimento sveglia
 function triggerAlarm(alarm) {
@@ -282,47 +418,143 @@ function triggerAlarm(alarm) {
   startAlarmSound(alarm.sound);
 }
 
-function testAlarm() { triggerAlarm(alarms[0] || DEFAULT_ALARMS[0]); }
+function testAlarm() {
+  const candidate = alarms.find(a => a.enabled) || alarms[0] || DEFAULT_ALARMS[0];
+  triggerAlarm(candidate);
+}
 
-function stopAlarm() {
+function stopAlarm(celebrate = false, customToast = null) {
   stopAlarmSound();
   activeAlarm = null;
   localStorage.removeItem(RING_STATE_KEY);
   document.getElementById('ringOverlay').classList.remove('open');
-  showToast('Bravissima Ale! Buona giornata! 🐾⚜️');
-}
 
-// Modalità Notte (Wake Lock)
-async function enterNightMode() {
-  ensureAudioCtx();
-  document.getElementById('nightOverlay').classList.add('open');
-  try {
-    if ('wakeLock' in navigator) {
-      wakeLock = await navigator.wakeLock.request('screen');
-      document.getElementById('nightStatus').textContent = 'Schermo sempre attivo (Wake Lock ON). Buonanotte Ale! 🌙';
-    }
-  } catch (e) {
-    document.getElementById('nightStatus').textContent = 'Tieni lo schermo acceso e il volume alto! Buonanotte! 🌙';
+  if (celebrate) {
+    const streak = recordMorningWakeup();
+    showGoodMorning(streak);
+    if (customToast) showToast(customToast);
+  } else {
+    showToast(customToast || 'Sveglia spenta! Buona giornata Ale! 🐾⚜️');
   }
 }
 
+// Serie Buongiorno (Streak) & Celebrazione
+function getTodayIsoDate(d = new Date()) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function loadStreak() {
+  try {
+    const data = JSON.parse(localStorage.getItem(STREAK_KEY));
+    if (data && typeof data.count === 'number') return data;
+  } catch (e) {}
+  return { count: 0, lastDate: '' };
+}
+
+function recordMorningWakeup() {
+  const today = getTodayIsoDate();
+  const yesterdayDate = new Date();
+  yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+  const yesterday = getTodayIsoDate(yesterdayDate);
+
+  const streak = loadStreak();
+  if (streak.lastDate === today) {
+    updateStreakUI();
+    return streak.count;
+  }
+  const nextCount = streak.lastDate === yesterday ? streak.count + 1 : 1;
+  localStorage.setItem(STREAK_KEY, JSON.stringify({ count: nextCount, lastDate: today }));
+  updateStreakUI();
+  return nextCount;
+}
+
+function updateStreakUI() {
+  const pill = document.getElementById('streakPill');
+  if (!pill) return;
+  const streak = loadStreak();
+  if (streak.count > 0) {
+    pill.textContent = `🔥 ${streak.count} giorn${streak.count === 1 ? 'o' : 'i'} di fila`;
+    pill.style.display = 'inline-block';
+  } else {
+    pill.style.display = 'none';
+  }
+}
+
+function showGoodMorning(streakCount) {
+  const badge = document.getElementById('gmStreakBadge');
+  const quote = document.getElementById('gmQuote');
+  if (badge) {
+    badge.textContent = `🔥 Serie risvegli: ${streakCount} giorn${streakCount === 1 ? 'o' : 'i'} di fila!`;
+  }
+  if (quote) {
+    quote.textContent = WAKE_MESSAGES[Math.floor(Math.random() * WAKE_MESSAGES.length)];
+  }
+  document.getElementById('goodMorningOverlay').classList.add('open');
+}
+
+function closeGoodMorning() {
+  document.getElementById('goodMorningOverlay').classList.remove('open');
+}
+
+// Modalità Notte (Wake Lock con ripristino automatico)
+async function requestWakeLock() {
+  try {
+    if ('wakeLock' in navigator) {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+      document.getElementById('nightStatus').textContent = 'Schermo sempre attivo (Wake Lock ON). Buonanotte Ale! 🌙';
+      return;
+    }
+  } catch (e) {}
+  document.getElementById('nightStatus').textContent = 'Tieni lo schermo acceso e il volume alto! Buonanotte! 🌙';
+}
+
+async function enterNightMode() {
+  ensureAudioCtx();
+  isNightMode = true;
+  updateNextAlarmPill();
+  document.getElementById('nightOverlay').classList.add('open');
+  await requestWakeLock();
+}
+
 function exitNightMode() {
+  isNightMode = false;
   document.getElementById('nightOverlay').classList.remove('open');
-  if (wakeLock) { wakeLock.release(); wakeLock = null; }
+  if (wakeLock) {
+    wakeLock.release().catch(() => {});
+    wakeLock = null;
+  }
 }
 
 // Utility
 function copyText(text) {
-  navigator.clipboard.writeText(text).then(() => showToast('URL copiato! Incollalo in Comandi 📲'))
-    .catch(() => showToast('Seleziona e copia il link manualmente'));
+  if (!text) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => showToast('URL copiato! Incollalo in Comandi 📲'))
+      .catch(() => showToast('Seleziona e copia il link manualmente'));
+  } else {
+    showToast('Seleziona e copia il link manualmente');
+  }
 }
 
-function showToast(msg) {
+function showToast(msg, withUndo = false) {
   const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.style.display = 'block';
+  const textEl = document.getElementById('toastText');
+  const undoBtn = document.getElementById('toastUndoBtn');
+  if (!t || !textEl) return;
+
+  textEl.textContent = msg;
+  if (undoBtn) undoBtn.style.display = withUndo ? 'inline-block' : 'none';
+  t.classList.add('visible');
   clearTimeout(window.__toastTimer);
-  window.__toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
+  window.__toastTimer = setTimeout(() => {
+    t.classList.remove('visible');
+    if (withUndo) lastDeletedAlarm = null;
+  }, withUndo ? 4500 : 2800);
 }
 
 function escapeHtml(str) {

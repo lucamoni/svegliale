@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>SvegliAle! — Futura Vet & Capo Scout</title>
+  <title>SvegliAle! — Futura Vet &amp; Capo Scout</title>
 
   <!-- PWA & iPhone -->
   <link rel="manifest" href="./manifest.json">
@@ -25,13 +25,16 @@
     </header>
 
     <div id="warnBanner" class="warn-banner">
-      ⚠️ <strong>Ricorda Ale:</strong> hai chiuso o messo in pausa l'app! Usa <em>"Vado a dormire"</em> e alza il volume prima di dormire così la sveglia suonerà di sicuro!
+      ⚠️ <strong>Ricorda Ale:</strong> hai chiuso o messo in pausa l'app! Usa <em>"Vado a dormire"</em> (oppure sincronizza con <em>📲 iPhone</em>) e alza il volume prima di dormire così la sveglia suonerà di sicuro!
     </div>
 
     <div class="clock-card">
       <div class="clock-time" id="liveClock">00:00:00</div>
       <div class="clock-date" id="liveDate">...</div>
-      <div class="next-alarm-pill" id="nextAlarmPill">Nessuna sveglia attiva</div>
+      <div class="clock-pills">
+        <div class="next-alarm-pill" id="nextAlarmPill">Nessuna sveglia attiva</div>
+        <div class="streak-pill" id="streakPill" style="display:none;"></div>
+      </div>
     </div>
 
     <div class="quick-actions">
@@ -55,7 +58,7 @@
   </div>
 
   <!-- MODALE CREA / MODIFICA SVEGLIA -->
-  <div class="modal-backdrop" id="alarmModal">
+  <div class="modal-backdrop" id="alarmModal" onclick="handleBackdropClick(event, 'alarmModal')">
     <div class="modal">
       <h2 id="alarmModalTitle">Nuova sveglia</h2>
       <input type="hidden" id="editAlarmId" />
@@ -67,11 +70,11 @@
 
       <div class="field">
         <label for="alarmLabel">Nome sveglia</label>
-        <input type="text" id="alarmLabel" placeholder="Es. Lezione & Studio Vet 📚🐾" />
+        <input type="text" id="alarmLabel" placeholder="Es. Lezione &amp; Studio Vet 📚🐾" maxlength="60" />
       </div>
 
       <div class="field">
-        <label>Giorni della settimana</label>
+        <label>Giorni della settimana <span class="label-hint">(nessuno = una volta)</span></label>
         <div class="days-grid" id="daysSelector"></div>
       </div>
 
@@ -83,7 +86,7 @@
             <option value="energica">⚜️ Energica Scout</option>
             <option value="clinica">🩺 Beep Sveglia Forte</option>
           </select>
-          <button type="button" class="btn btn-outline play-btn" onclick="previewSelectedSound()">▶</button>
+          <button type="button" class="btn btn-outline play-btn" id="previewSoundBtn" onclick="previewSelectedSound()" aria-label="Ascolta anteprima suoneria">▶</button>
         </div>
       </div>
 
@@ -96,6 +99,11 @@
         </select>
       </div>
 
+      <label class="sync-checkbox-row" for="syncIosOnSave">
+        <input type="checkbox" id="syncIosOnSave" checked />
+        <span>📲 Crea anche la sveglia nell'app <strong>Orologio</strong> di iPhone (richiede il comando <em>Imposta SvegliAle</em>)</span>
+      </label>
+
       <div class="modal-footer-btns">
         <button class="btn btn-outline" onclick="closeModal('alarmModal')">Annulla</button>
         <button class="btn btn-primary" onclick="saveAlarm()">Salva</button>
@@ -104,33 +112,41 @@
   </div>
 
   <!-- MODALE SETUP REGALO NFC & COMANDI (iPHONE) -->
-  <div class="modal-backdrop" id="nfcModal">
+  <div class="modal-backdrop" id="nfcModal" onclick="handleBackdropClick(event, 'nfcModal')">
     <div class="modal">
-      <h2>🎁 Configura il tuo Tag NFC</h2>
+      <h2>🎁 Setup NFC &amp; iPhone</h2>
       <p class="modal-intro">
-        Ciao Ale! 🐾⚜️ Per spegnere la sveglia alzandoti dal letto (senza toccare nessun banner!), collega il tuo tag in 10 secondi:
+        Ciao Ale! 🐾⚜️ Per un risveglio infallibile al 100% su iPhone (anche con schermo bloccato o telefono in silenzioso), colleghiamo l'app <strong>Orologio</strong> nativa a <strong>SvegliAle!</strong> con due Comandi Rapidi:
       </p>
 
-      <!-- Sostituisci HREF con il tuo vero link iCloud di Comandi Rapidi -->
-      <a id="icloudShortcutBtn"
-         href="https://www.icloud.com/shortcuts/INCOLLA_QUI_IL_TUO_LINK"
-         target="_blank"
-         rel="noopener"
-         class="btn btn-accent btn-full shortcut-cta">
-        ⚡ Aggiungi Comando Rapido "Spegni Sveglia"
-      </a>
-
       <div class="steps-card">
-        <div class="steps-title">✨ 3 passaggi veloci:</div>
+        <div class="steps-title">1️⃣ Comando "Spegni sveglia" (già pronto!)</div>
+        <a id="icloudShortcutBtn"
+           href="https://www.icloud.com/shortcuts/e51704df9d1842cbaefc47294ceeafab"
+           target="_blank"
+           rel="noopener"
+           class="btn btn-accent btn-full shortcut-cta">
+          ⚡ Aggiungi Comando "Spegni sveglia"
+        </a>
         <ol>
           <li>Tocca il pulsante arancione qui sopra e premi <strong>Aggiungi comando rapido</strong>.</li>
-          <li>Apri l'app <strong>Comandi Rapidi</strong> → scheda <strong>Automazione</strong> in basso → tocca <strong>+</strong> → scegli <strong>NFC</strong>.</li>
-          <li>Avvicina l'iPhone al tag NFC che ti ho regalato, seleziona <strong>Esegui immediatamente</strong> e collega <strong>"Spegni Sveglia"</strong>.</li>
+          <li>Apri <strong>Comandi Rapidi</strong> → scheda <strong>Automazione</strong> in basso → <strong>+</strong> → scegli <strong>NFC</strong>.</li>
+          <li>Avvicina l'iPhone al tag NFC che ti ho regalato, imposta <strong>Esegui immediatamente</strong> e collega <strong>"Spegni sveglia"</strong>.</li>
+        </ol>
+      </div>
+
+      <div class="steps-card">
+        <div class="steps-title">2️⃣ Comando "Imposta SvegliAle" (per il tasto 📲 iPhone)</div>
+        <p class="steps-desc">Permette di creare la sveglia nativa su iPhone direttamente quando salvi una sveglia qui:</p>
+        <ol>
+          <li>Apri <strong>Comandi Rapidi</strong> → tocca <strong>+</strong> e chiamalo esattamente <strong><code>Imposta SvegliAle</code></strong>.</li>
+          <li>Aggiungi l'azione <strong>Crea sveglia</strong> → imposta l'orario su <em>Input comando rapido</em> ed etichetta <code>SvegliAle!</code>.</li>
+          <li>Aggiungi l'azione <strong>Imposta volume</strong> al <strong>100%</strong>.</li>
         </ol>
       </div>
 
       <div class="tip-card">
-        💡 <strong>Consiglio per iPhone:</strong> per essere sicura al 100% che suoni anche da bloccato o in silenzioso, usa la <strong>sveglia nativa dell'app Orologio</strong> e collega il Comando Rapido "Spegni Sveglia" al Tag NFC per disattivarla e aprire SvegliAle!
+        💡 <strong>Perché così è infallibile:</strong> la sveglia dell'app Orologio suona sempre al 100% anche in silenzioso o a schermo spento, e quando ti alzi per toccare il Tag NFC si spegne automaticamente e apre SvegliAle! per darti il buongiorno!
       </div>
 
       <details class="advanced-box">
@@ -157,6 +173,7 @@
   <div id="nightOverlay">
     <div style="font-size:2rem; margin-bottom:6px;">🌙🐾⚜️</div>
     <div class="night-clock" id="nightClock">00:00</div>
+    <div class="night-next" id="nightNextAlarm"></div>
     <div class="night-note" id="nightStatus">Schermo sempre attivo (Wake Lock ON). Buonanotte Ale! 🌙</div>
     <button class="btn btn-outline night-exit-btn" onclick="exitNightMode()">
       Esci dalla modalità notte
@@ -179,17 +196,18 @@
         🧪 Simula tocco NFC (Test)
       </button>
       <button class="btn btn-outline btn-full emergency-btn" id="emergencyHoldBtn">
-        Tieni premuto 3 sec (Emergenza)
+        <span class="emergency-fill" id="emergencyFill"></span>
+        <span class="emergency-label" id="emergencyLabel">Tieni premuto 3 sec (Emergenza)</span>
       </button>
     </div>
 
     <div id="missionMemoryArea" class="mission-area" style="display:none;">
-      <div style="font-size:0.98rem; font-weight:800;">Trova tutte le coppie Vet &amp; Scout!</div>
+      <div class="memory-status" id="memoryStatus">Trova tutte le coppie Vet &amp; Scout! (0/6)</div>
       <div class="memory-grid" id="memoryGrid"></div>
     </div>
 
     <div id="missionSimpleArea" class="mission-area" style="display:none; max-width:300px;">
-      <button class="btn btn-accent btn-full" style="padding:18px; font-size:1.15rem;" onclick="stopAlarm()">
+      <button class="btn btn-accent btn-full" style="padding:18px; font-size:1.15rem;" onclick="stopAlarm(true)">
         Ferma Sveglia ☀️
       </button>
     </div>
@@ -197,7 +215,21 @@
     <div class="hint-small">SvegliAle! • Futura Vet &amp; Capo Reparto</div>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <!-- OVERLAY BUONGIORNO (CELEBRAZIONE RISVEGLIO) -->
+  <div id="goodMorningOverlay">
+    <div class="gm-card">
+      <div class="gm-emoji">☀️🐾⚜️</div>
+      <h2 class="gm-title">Buongiorno Ale!</h2>
+      <div class="gm-badge" id="gmStreakBadge">🔥 1 giorno di fila!</div>
+      <p class="gm-quote" id="gmQuote">Estote Parati, Capo! Il reparto (e il caffè) ti aspettano! ☕⚜️</p>
+      <button class="btn btn-primary btn-full" onclick="closeGoodMorning()">Inizia la giornata! 🚀</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">
+    <span id="toastText"></span>
+    <button type="button" class="toast-undo-btn" id="toastUndoBtn" style="display:none;" onclick="undoLastDelete()">Annulla</button>
+  </div>
 
   <!-- Script modulari -->
   <script src="./js/audio.js"></script>

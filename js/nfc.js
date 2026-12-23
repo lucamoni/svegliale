@@ -2,6 +2,12 @@ const NFC_MODE_KEY = 'svegliale_nfc_mode_v1';
 const NFC_LINKED_KEY = 'svegliale_nfc_linked_v1';
 const RING_STATE_KEY = 'svegliale_active_ring_v1';
 
+function getCleanBaseUrl() {
+  const path = window.location.pathname.replace(/index\.html$/i, '');
+  const normalizedPath = path.endsWith('/') ? path : `${path}/`;
+  return window.location.origin + normalizedPath;
+}
+
 function getRequiredTags() {
   const mode = localStorage.getItem(NFC_MODE_KEY) || 'any';
   if (mode === 'seq2') return ['bagno', 'cucina'];
@@ -10,8 +16,12 @@ function getRequiredTags() {
 }
 
 function getLinkedTags() {
-  try { return JSON.parse(localStorage.getItem(NFC_LINKED_KEY)) || []; }
-  catch (e) { return []; }
+  try {
+    const parsed = JSON.parse(localStorage.getItem(NFC_LINKED_KEY));
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
+  }
 }
 
 function toggleTagLinked(param) {
@@ -28,17 +38,20 @@ function openNfcModal() {
 }
 
 function loadNfcSettings() {
-  document.getElementById('nfcModeSelect').value = localStorage.getItem(NFC_MODE_KEY) || 'any';
+  const sel = document.getElementById('nfcModeSelect');
+  if (sel) sel.value = localStorage.getItem(NFC_MODE_KEY) || 'any';
 }
 
 function saveNfcSettings() {
-  localStorage.setItem(NFC_MODE_KEY, document.getElementById('nfcModeSelect').value);
+  const sel = document.getElementById('nfcModeSelect');
+  if (!sel) return;
+  localStorage.setItem(NFC_MODE_KEY, sel.value);
   renderNfcLinks();
   showToast('Impostazioni NFC salvate');
 }
 
 function renderNfcLinks() {
-  const base = window.location.origin + window.location.pathname;
+  const base = getCleanBaseUrl();
   const mode = localStorage.getItem(NFC_MODE_KEY) || 'any';
   const linked = getLinkedTags();
   const tags = mode === 'any'
@@ -55,7 +68,10 @@ function renderNfcLinks() {
     badge.style.color = linkedCount === tags.length ? '#1B4332' : '#7A4B00';
   }
 
-  document.getElementById('nfcLinksContainer').innerHTML = tags.map(t => {
+  const container = document.getElementById('nfcLinksContainer');
+  if (!container) return;
+
+  container.innerHTML = tags.map(t => {
     const url = `${base}?nfc=${t.param}`;
     const isLinked = linked.includes(t.param);
     return `
@@ -66,10 +82,10 @@ function renderNfcLinks() {
             ${isLinked ? '✅ Collegato' : '⏳ Da collegare'}
           </span>
         </div>
-        <div class="nfc-url">${url}</div>
+        <div class="nfc-url">${escapeHtml(url)}</div>
         <div style="display:flex; gap:8px;">
-          <button class="btn btn-secondary" style="flex:1; padding:8px; font-size:0.82rem;" onclick="copyText('${url}')">📋 Copia URL</button>
-          <button class="btn btn-outline" style="padding:8px 10px; font-size:0.82rem;" onclick="toggleTagLinked('${t.param}')">${isLinked ? 'Scollega' : 'Segna OK'}</button>
+          <button type="button" class="btn btn-secondary" style="flex:1; padding:8px; font-size:0.82rem;" data-copy-url="${escapeHtml(url)}" onclick="copyText(this.dataset.copyUrl)">📋 Copia URL</button>
+          <button type="button" class="btn btn-outline" style="padding:8px 10px; font-size:0.82rem;" onclick="toggleTagLinked('${t.param}')">${isLinked ? 'Scollega' : 'Segna OK'}</button>
         </div>
       </div>
     `;
@@ -81,10 +97,10 @@ function handleNfcUrlParam() {
   const nfcVal = params.get('nfc');
   if (!nfcVal) return;
   window.history.replaceState({}, document.title, window.location.pathname);
-  processNfcTag(nfcVal.toLowerCase());
+  processNfcTag(nfcVal.trim().toLowerCase(), true);
 }
 
-function processNfcTag(tagName) {
+function processNfcTag(tagName, fromUrl = false) {
   let linked = getLinkedTags();
   if (!linked.includes(tagName)) {
     linked.push(tagName);
@@ -96,27 +112,27 @@ function processNfcTag(tagName) {
   try { state = JSON.parse(localStorage.getItem(RING_STATE_KEY)); } catch (e) {}
 
   if (tagName === 'stop' || req.length === 0) {
-    stopAlarm();
-    showToast('Tag NFC letto! Sveglia spenta! 🐾⚜️');
+    stopAlarm(true, fromUrl ? 'Tag NFC letto! Sveglia spenta! 🐾⚜️' : null);
     return;
   }
-  if (!state) state = { progress: [] };
+
+  if (!state || !Array.isArray(state.progress)) state = { progress: [] };
   if (!state.progress.includes(tagName)) state.progress.push(tagName);
   localStorage.setItem(RING_STATE_KEY, JSON.stringify(state));
 
   const remaining = req.filter(t => !state.progress.includes(t));
   if (remaining.length === 0) {
-    stopAlarm();
-    showToast('Tutti i tag completati! Sveglia spenta! ⚜️');
+    stopAlarm(true, 'Tutti i tag completati! Sveglia spenta! ⚜️');
   } else {
     updateNfcProgressUI(state.progress);
-    showToast(`Tag "${tagName}" OK! Mancano: ${remaining.join(', ')}`);
+    showToast(`Tag "${tagName}" OK! Mancano: ${remaining.join(' → ')}`);
   }
 }
 
 function updateNfcProgressUI(progressArr = null) {
   const req = getRequiredTags();
   const el = document.getElementById('nfcProgressText');
+  if (!el) return;
   if (req.length === 0) {
     el.textContent = 'Tocca il tuo Tag NFC lontano dal letto per spegnermi.';
     return;
@@ -131,25 +147,47 @@ function updateNfcProgressUI(progressArr = null) {
 
 function simulateNfcTap() {
   const req = getRequiredTags();
-  if (req.length === 0) { processNfcTag('stop'); return; }
-  const prog = (JSON.parse(localStorage.getItem(RING_STATE_KEY)) || {}).progress || [];
-  processNfcTag(req.find(t => !prog.includes(t)) || req[0]);
+  if (req.length === 0) { processNfcTag('stop', false); return; }
+  let prog = [];
+  try { prog = (JSON.parse(localStorage.getItem(RING_STATE_KEY)) || {}).progress || []; } catch (e) {}
+  processNfcTag(req.find(t => !prog.includes(t)) || req[0], false);
 }
 
 function setupEmergencyHold() {
   const btn = document.getElementById('emergencyHoldBtn');
-  if (!btn) return;
+  const fill = document.getElementById('emergencyFill');
+  const label = document.getElementById('emergencyLabel');
+  if (!btn || !fill || !label) return;
+
   let timer = null;
-  const start = () => {
-    btn.textContent = 'Tieni premuto...';
-    timer = setTimeout(() => { stopAlarm(); btn.textContent = 'Tieni premuto 3 sec (Emergenza)'; }, 3000);
+  let holding = false;
+
+  const start = (e) => {
+    if (holding) return;
+    if (e.type === 'mousedown' && 'ontouchstart' in window) return;
+    holding = true;
+    label.textContent = 'Tieni premuto...';
+    fill.classList.remove('holding');
+    void fill.offsetWidth;
+    fill.classList.add('holding');
+    timer = setTimeout(() => {
+      cancel();
+      stopAlarm(false);
+    }, 3000);
   };
+
   const cancel = () => {
+    if (!holding) return;
+    holding = false;
     clearTimeout(timer);
-    btn.textContent = 'Tieni premuto 3 sec (Emergenza)';
+    timer = null;
+    fill.classList.remove('holding');
+    label.textContent = 'Tieni premuto 3 sec (Emergenza)';
   };
+
   btn.addEventListener('touchstart', start, { passive: true });
   btn.addEventListener('touchend', cancel);
+  btn.addEventListener('touchcancel', cancel);
   btn.addEventListener('mousedown', start);
   btn.addEventListener('mouseup', cancel);
   btn.addEventListener('mouseleave', cancel);
