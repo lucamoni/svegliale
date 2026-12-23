@@ -1,4 +1,4 @@
-const MEMORY_ICONS = ['🐶', '🩺', '📚', '⚜️', '🏕️', '🧭'];
+const MEMORY_ICONS = ['☕', '🥐', '☀️', '💙', '✨', '⏰'];
 let memCards = [];
 let memFlipped = [];
 let memMatched = 0;
@@ -18,7 +18,7 @@ function updateMemoryStatus() {
   const el = document.getElementById('memoryStatus');
   if (!el) return;
   el.textContent = memDone
-    ? `🎉 Completato in ${memMoves} mosse! Cervello acceso!`
+    ? `🎉 Completato in ${memMoves} mosse! Buongiorno more! 💙`
     : `Coppie: ${memMatched}/${MEMORY_ICONS.length} • Mosse: ${memMoves}`;
 }
 
@@ -30,7 +30,7 @@ function setupMemoryGame() {
   memDone = false;
   updateMemoryStatus();
   document.getElementById('memoryGrid').innerHTML = memCards.map((_, idx) => `
-    <button type="button" class="mem-card" data-idx="${idx}" onclick="flipCard(${idx})">🐾</button>
+    <button type="button" class="mem-card" data-idx="${idx}" onclick="flipCard(${idx})">💙</button>
   `).join('');
 }
 
@@ -56,16 +56,16 @@ function flipCard(idx) {
       memFlipped = [];
       if (memMatched === MEMORY_ICONS.length) {
         memDone = true;
-        showToast(`Bravissima Ale! Memory vinto in ${memMoves} mosse! 🧠✨`);
+        showToast(`Bravissima more! Memory vinto in ${memMoves} mosse! 💙✨`);
       }
       updateMemoryStatus();
     } else {
       updateMemoryStatus();
       setTimeout(() => {
         cards[a.idx].classList.remove('flipped');
-        cards[a.idx].textContent = '🐾';
+        cards[a.idx].textContent = '💙';
         cards[b.idx].classList.remove('flipped');
-        cards[b.idx].textContent = '🐾';
+        cards[b.idx].textContent = '💙';
         memFlipped = [];
       }, 650);
     }

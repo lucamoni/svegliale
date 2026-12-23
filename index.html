@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>SvegliAle! — Il tuo Buongiorno 🐾⚜️</title>
+  <title>SvegliAle! — Buongiorno more! 💙</title>
 
   <!-- PWA & iPhone -->
   <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#1B4332">
+  <meta name="theme-color" content="#1D3557">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="SvegliAle!">
@@ -21,21 +21,41 @@
     <!-- HEADER -->
     <header class="topbar">
       <div class="brand">
-        <div class="brand-title">SvegliAle! <span class="brand-icons">🐾⚜️</span></div>
-        <div class="brand-sub">Futura Veterinaria &amp; Capo Reparto</div>
+        <div class="brand-title">SvegliAle! <span class="brand-icons">💙</span></div>
+        <div class="brand-sub">Buongiorno more!</div>
       </div>
       <div class="streak-chip" id="headerStreakChip">🔥 0g</div>
     </header>
 
-    <!-- ==================== TAB 1: OGGI ==================== -->
+    <!-- ==================== TAB 1: BUONGIORNO (OGGI) ==================== -->
     <main id="tabToday" class="tab-view active">
       <!-- HERO BUONGIORNO -->
       <section class="hero-card" id="heroCard">
-        <div class="hero-badge" id="todayStatusBadge">⏳ In attesa del Tag NFC</div>
-        <div class="hero-greeting" id="heroGreeting">Buongiorno Ale!</div>
+        <div class="hero-badge" id="todayStatusBadge">🎄 Buon Natale Ale! 💙</div>
+        <div class="hero-greeting" id="heroGreeting">Buongiorno more! 💙</div>
         <div class="hero-time" id="liveClock">07:15</div>
         <div class="hero-date" id="liveDate">...</div>
-        <p class="hero-quote" id="dailyQuote">Estote Parati, Capo! Il reparto (e il caffè) ti aspettano! ☕⚜️</p>
+        <p class="hero-quote" id="dailyQuote">Buongiorno more! Un bel respiro, un caffè caldo e oggi spacchi tutto! 💙☕</p>
+      </section>
+
+      <!-- CARD REGALO DI NATALE + DOWNLOAD ALARMK -->
+      <section class="card xmas-card">
+        <div class="xmas-top">
+          <span class="xmas-icon">🎄🎁</span>
+          <div>
+            <h2>Buon Natale more! 💙</h2>
+            <p class="xmas-sub">Il tuo piccolo trucco per battere il piumone ogni mattina</p>
+          </div>
+        </div>
+        <p class="card-desc">
+          Per far funzionare il tuo <strong>Tag NFC</strong> senza sbatti (anche a schermo bloccato e in silenzioso), scarica <strong>AlarmK</strong>: è gratis, senza pubblicità e senza account!
+        </p>
+        <a href="https://apps.apple.com/app/id6772219821"
+           target="_blank"
+           rel="noopener"
+           class="btn btn-accent btn-full btn-lg">
+          📲 Scarica AlarmK (Gratis su App Store)
+        </a>
       </section>
 
       <!-- SERIE & SETTIMANA -->
@@ -51,93 +71,90 @@
           </div>
           <div class="stat-box">
             <div class="stat-val" id="totalVal">0</div>
-            <div class="stat-lbl">☀️ Risvegli totali</div>
+            <div class="stat-lbl">☀️ Risvegli</div>
           </div>
         </div>
 
-        <div class="week-title">La tua settimana</div>
+        <div class="week-head">
+          <span class="week-title">La tua settimana</span>
+          <button type="button" class="mini-checkin-btn" id="checkinBtn" onclick="recordWakeup(true)">💙 Sono sveglia!</button>
+        </div>
         <div class="week-grid" id="weekGrid"></div>
       </section>
 
-      <!-- MINI-GIOCO RISVEGLIA-CERVELLO (FACOLTATIVO) -->
+      <!-- MINI-GIOCO RISVEGLIA-CERVELLO -->
       <section class="card action-card">
         <div class="action-card-left">
           <div class="action-title">🧠 Risveglia-Cervello</div>
-          <div class="action-sub">Memory Vet &amp; Scout 4×3 per carburare col caffè</div>
+          <div class="action-sub">Memory del mattino 4×3 per carburare col caffè</div>
         </div>
         <button type="button" class="btn btn-primary btn-sm" onclick="openMemoryModal()">Gioca</button>
       </section>
     </main>
 
-    <!-- ==================== TAB 2: SETUP REGALO ==================== -->
-    <section id="tabSetup" class="tab-view">
+    <!-- ==================== TAB 2: REGALO & SETUP ==================== -->
+    <section id="tabGift" class="tab-view">
+      <div class="card gift-letter">
+        <div class="letter-emoji">🎄✨💙</div>
+        <h2>Buon Natale Ale!</h2>
+        <p class="letter-text">
+          So quanto è difficile abbandonare il letto al mattino… così ho pensato a un piccolo regalo per darti una mano (con un sorriso) ogni volta che suona la sveglia!
+        </p>
+        <p class="letter-sign">Buongiorno more! 💙</p>
+      </div>
+
       <div class="card">
-        <div class="card-title-row">
-          <h2>🎁 Come funziona il tuo regalo</h2>
-        </div>
+        <h2>📲 Come attivare il Tag NFC in 30 secondi</h2>
         <p class="card-desc">
-          Nessuna app doppia da gestire: imposti le tue solite sveglie nell'app <strong>Orologio</strong> dell'iPhone. Al mattino, finché non ti alzi a toccare il <strong>Tag NFC</strong>, la sveglia torna a chiamarti ogni minuto!
+          Ti basta fare questi 3 passaggi una sola volta (così l'Orologio normale dell'iPhone ti resta libero per il resto della giornata):
         </p>
 
-        <a href="https://www.icloud.com/shortcuts/e51704df9d1842cbaefc47294ceeafab"
+        <a href="https://apps.apple.com/app/id6772219821"
            target="_blank"
            rel="noopener"
            class="btn btn-accent btn-full shortcut-cta">
-          ⚡ 1. Aggiungi Comando "Spegni sveglia"
+          📲 Scarica AlarmK su App Store
         </a>
 
         <ol class="clean-steps">
-          <li><strong>Tag NFC:</strong> in <em>Comandi Rapidi → Automazione → + → NFC</em>, avvicina l'iPhone al tag, scegli <strong>Esegui immediatamente</strong> e collega <strong>"Spegni sveglia"</strong>.</li>
-          <li><strong>Anti-Furbetti:</strong> in <em>Comandi Rapidi → Automazione → + → Sveglia → Viene interrotta (Qualsiasi)</em>, scegli <strong>Esegui immediatamente</strong> per far ripartire la sveglia dopo 1 minuto se non hai ancora toccato il Tag NFC.</li>
+          <li>Apri <strong>AlarmK</strong> e consenti le <strong>sveglie di sistema</strong> quando richiesto (così suona anche in silenzioso).</li>
+          <li>Crea la tua sveglia mattutina → tocca <strong>Aggiungi missione</strong> → scegli <strong>Tag NFC</strong>.</li>
+          <li>Avvicina la parte alta dell'iPhone al <strong>Tag NFC</strong> che ti ho regalato, salvalo e attaccalo lontano dal letto!</li>
         </ol>
-      </div>
-
-      <div class="card">
-        <h3 class="card-subtitle">Link del Tag NFC</h3>
-        <div class="nfc-url" id="nfcUrlBox">https://lucamoni.github.io/svegliale/?nfc=stop</div>
-        <div class="btn-row">
-          <button type="button" class="btn btn-soft" onclick="copyNfcUrl()">📋 Copia URL</button>
-          <button type="button" class="btn btn-soft" onclick="simulateWakeup()">🧪 Simula NFC</button>
-        </div>
-      </div>
-
-      <div class="card note-card">
-        <div class="note-heart">💚🐾⚜️</div>
-        <div class="note-text">Fatto con amore per la mia futura veterinaria &amp; Capo Reparto preferita. Buona Caccia ogni mattina!</div>
       </div>
     </section>
   </div>
 
-  <!-- BOTTOM TAB BAR (2 TAB PULITISSIME) -->
+  <!-- BOTTOM TAB BAR -->
   <nav class="tabbar" aria-label="Navigazione">
     <button type="button" class="tab-btn active" data-tab="tabToday" onclick="switchTab('tabToday')">
       <span class="tab-ico">☀️</span>
-      <span class="tab-lbl">Oggi</span>
+      <span class="tab-lbl">Buongiorno</span>
     </button>
-    <button type="button" class="tab-btn" data-tab="tabSetup" onclick="switchTab('tabSetup')">
-      <span class="tab-ico">🎁</span>
-      <span class="tab-lbl">Setup NFC</span>
+    <button type="button" class="tab-btn" data-tab="tabGift" onclick="switchTab('tabGift')">
+      <span class="tab-ico">🎄</span>
+      <span class="tab-lbl">Regalo</span>
     </button>
   </nav>
 
-  <!-- OVERLAY CELEBRAZIONE BUONGIORNO (?nfc=stop) -->
+  <!-- OVERLAY BUONGIORNO -->
   <div id="goodMorningOverlay" onclick="handleBackdropClick(event, 'goodMorningOverlay')">
     <div class="gm-card">
-      <div class="gm-emoji">☀️🐾⚜️</div>
-      <h2 class="gm-title">Buongiorno Ale!</h2>
-      <div class="gm-time" id="gmTime">Sveglia vinta alle 07:15</div>
+      <div class="gm-emoji">☀️💙</div>
+      <h2 class="gm-title">Buongiorno more! 💙</h2>
+      <div class="gm-time" id="gmTime">Sveglia vinta alle 07:15!</div>
       <div class="gm-badge" id="gmStreakBadge">🔥 1 giorno di fila!</div>
       <p class="gm-quote" id="gmQuote"></p>
-      <button type="button" class="btn btn-primary btn-full btn-lg" onclick="closeGoodMorning()">Inizia la giornata! 🚀</button>
+      <button type="button" class="btn btn-primary btn-full btn-lg" onclick="closeGoodMorning()">Inizia la giornata! ✨</button>
     </div>
   </div>
 
-  <!-- MODALE MEMORY VET & SCOUT -->
+  <!-- MODALE MEMORY DEL MATTINO -->
   <div class="modal-backdrop" id="memoryModal" onclick="handleBackdropClick(event, 'memoryModal')">
     <div class="modal">
       <div class="sheet-handle"></div>
       <div class="modal-head">
-        <h2>🧠 Memory Vet &amp; Scout</h2>
+        <h2>🧠 Memory del mattino</h2>
         <button type="button" class="close-x" onclick="closeModal('memoryModal')" aria-label="Chiudi">✕</button>
       </div>
       <div class="memory-meta" id="memoryStatus">Coppie: 0/6 • Mosse: 0</div>

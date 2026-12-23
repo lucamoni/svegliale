@@ -1,4 +1,4 @@
-const CACHE_NAME = 'svegliale-regalo-v8';
+const CACHE_NAME = 'svegliale-natale-v10';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

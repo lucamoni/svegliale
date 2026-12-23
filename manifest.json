@@ -1,13 +1,13 @@
 {
-  "name": "SvegliAle! — Futura Vet & Capo Scout",
+  "name": "SvegliAle! — Buongiorno more! 💙",
   "short_name": "SvegliAle!",
-  "description": "Sveglia personalizzata per una futura veterinaria e capo reparto con missione NFC e Memory Vet & Scout.",
+  "description": "Il tuo buongiorno personalizzato e il setup del tuo regalo di Natale con Tag NFC.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#FAF6EE",
-  "theme_color": "#1B4332",
+  "background_color": "#F6F8FC",
+  "theme_color": "#1D3557",
   "icons": [
     {
       "src": "./assets/icons/icon.png",

@@ -1,16 +1,14 @@
 const MORNING_QUOTES = [
-  'Estote Parati, Capo! Il reparto (e il caffè) ti aspettano! ☕⚜️',
-  'Forza futura Doc! Ogni esame è un passo verso il camice! 🩺📚',
-  'Zaino in spalla e stetoscopio pronto: oggi spacchi tutto! 🐾🧭',
-  'Buona Caccia oggi, Ale! Niente pisolino, sei già in piedi! 🏕️☀️',
-  'Un cucciolo alla volta, un esame alla volta: vai fortissimo! 🐶🩺',
-  'Il sentiero migliore inizia sempre con un bel caffè caldo! ☕🌲',
-  'Futura veterinaria all’opera: oggi il mondo ha bisogno di te! 🐾💚',
-  'Capo Reparto sveglia prima del sole (o quasi!): bravissima Ale! ⚜️✨',
-  'Ogni mattina vinta è una tacca in più sul tuo bastone scout! 🧭🔥',
-  'Stetoscopio nel cuore, fazzolettone al collo: si parte! 🩺⚜️',
-  'Anche oggi hai battuto il piumone 1 a 0! Buona giornata Ale! 🏆☀️',
-  'Studio, passione e un sorriso: non ti ferma nessuno! 📚🐾'
+  'Buongiorno more! Un caffè caldo, un sorriso e oggi spacchi tutto! ☕💙',
+  'Anche oggi hai battuto il piumone 1 a 0! Buona giornata more! 🏆☀️',
+  'Alzata! Il letto ti aspetta stasera, adesso vai a brillare! ✨💙',
+  'Buongiorno more! Ricordati che sei fortissima, anche alle 7 del mattino! 💙☀️',
+  'Primo traguardo della giornata raggiunto: sei in piedi! Ora caffè! ☕✨',
+  'Ogni mattina con il piede giusto è già metà della vittoria. Buongiorno more! 💙',
+  'Un passo alla volta e oggi sarà una bellissima giornata! ☀️💙',
+  'Sveglia vinta! Ti auguro una giornata piena di cose belle, more! 💙✨',
+  'Fuori dal letto e dritta verso il caffè: bravissima Ale! ☕💙',
+  'Buongiorno more! Che oggi ti porti tanta energia e mille sorrisi! ☀️💙'
 ];
 
 const HISTORY_KEY = 'svegliale_regalo_history_v1';
@@ -42,10 +40,7 @@ function saveHistory(hist) {
 function computeStreak(daysObj, refDate = new Date()) {
   let count = 0;
   const cursor = new Date(refDate);
-  const todayIso = getIsoDate(cursor);
-
-  // Se oggi non ha ancora timbrato, contiamo da ieri per non azzerare la serie prima del risveglio
-  if (!daysObj[todayIso]) {
+  if (!daysObj[getIsoDate(cursor)]) {
     cursor.setDate(cursor.getDate() - 1);
   }
   while (daysObj[getIsoDate(cursor)]) {
@@ -62,9 +57,9 @@ function getQuoteForToday() {
 }
 
 function getGreeting(h) {
-  if (h >= 5 && h < 12) return 'Buongiorno Ale! ☀️';
-  if (h >= 12 && h < 18) return 'Buon pomeriggio Ale! 🐾';
-  return 'Buonasera Ale! 🌙';
+  if (h >= 5 && h < 12) return 'Buongiorno more! 💙';
+  if (h >= 12 && h < 18) return 'Buon pomeriggio more! 💙';
+  return 'Buonasera more! 💙';
 }
 
 function updateClock() {
@@ -92,12 +87,15 @@ function renderDashboard() {
 
   const hero = document.getElementById('heroCard');
   const badge = document.getElementById('todayStatusBadge');
+  const checkinBtn = document.getElementById('checkinBtn');
   if (todayTime) {
     hero.classList.add('won');
-    badge.textContent = `✅ Sveglia vinta oggi alle ${todayTime}!`;
+    badge.textContent = `✅ Sveglia vinta oggi alle ${todayTime}! 💙`;
+    if (checkinBtn) checkinBtn.textContent = '✅ Fatto oggi!';
   } else {
     hero.classList.remove('won');
-    badge.textContent = '🏷️ Tocca il Tag NFC al risveglio';
+    badge.textContent = '🎄 Buon Natale Ale! 💙';
+    if (checkinBtn) checkinBtn.textContent = '💙 Sono sveglia!';
   }
 
   renderWeekGrid(hist.days);
@@ -105,7 +103,7 @@ function renderDashboard() {
 
 function renderWeekGrid(daysObj) {
   const now = new Date();
-  const jsDay = now.getDay(); // 0=Dom .. 6=Sab
+  const jsDay = now.getDay();
   const mondayOffset = jsDay === 0 ? -6 : 1 - jsDay;
   const monday = new Date(now);
   monday.setDate(now.getDate() + mondayOffset);
@@ -120,7 +118,7 @@ function renderWeekGrid(daysObj) {
     const isToday = iso === todayIso;
     return `
       <div class="week-day ${done ? 'done' : ''} ${isToday ? 'today' : ''}">
-        <div class="week-dot">${done ? '🐾' : '·'}</div>
+        <div class="week-dot">${done ? '💙' : '·'}</div>
         <div class="week-lbl">${lbl}</div>
       </div>
     `;
@@ -157,11 +155,6 @@ function handleNfcUrlParam() {
   recordWakeup(true);
 }
 
-function simulateWakeup() {
-  switchTab('tabToday');
-  recordWakeup(true);
-}
-
 function closeGoodMorning() {
   document.getElementById('goodMorningOverlay').classList.remove('open');
 }
@@ -186,23 +179,6 @@ function handleBackdropClick(event, id) {
   if (event.target && event.target.id === id) closeModal(id);
 }
 
-function getCleanNfcUrl() {
-  const path = window.location.pathname.replace(/index\.html$/i, '');
-  const norm = path.endsWith('/') ? path : `${path}/`;
-  return `${window.location.origin}${norm}?nfc=stop`;
-}
-
-function copyNfcUrl() {
-  const url = getCleanNfcUrl();
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(url)
-      .then(() => showToast('URL NFC copiato! 📋'))
-      .catch(() => showToast('Copia il link manualmente'));
-  } else {
-    showToast('Copia il link manualmente');
-  }
-}
-
 function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg;
@@ -212,8 +188,6 @@ function showToast(msg) {
 }
 
 function init() {
-  const urlBox = document.getElementById('nfcUrlBox');
-  if (urlBox) urlBox.textContent = getCleanNfcUrl();
   updateClock();
   setInterval(updateClock, 1000);
   renderDashboard();
