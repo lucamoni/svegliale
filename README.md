@@ -9,9 +9,11 @@ Progressive Web App (PWA) sveglia personalizzata per **Ale** (*Futura Veterinari
 - **Modalità Comodino OLED:** schermo nero con cifre calde, *Wake Lock* con ripristino automatico e tasto **🌑 Soffuso** per ridurre la luminosità al buio.
 - **Tag NFC & Buongiorno Ale!:** collegamento rapido al Comando Rapido **Spegni sveglia**, supporto multi-tag (1, 2 o 3 tag), barra progressiva di emergenza da 3 secondi e schermata celebrativa *Buongiorno Ale!* con serie di risvegli (`🔥`).
 
-## Setup Tag NFC su iPhone
-1. Apri la scheda **🏷️ Tag NFC** dentro SvegliAle! e tocca **⚡ Aggiungi Comando "Spegni sveglia"** (`https://www.icloud.com/shortcuts/e51704df9d1842cbaefc47294ceeafab`).
-2. In **Comandi Rapidi → Automazione → + → NFC**, avvicina l'iPhone al Tag NFC, imposta **Esegui immediatamente** e collega **Spegni sveglia**.
+## Setup su iPhone (una sola volta)
+1. **Spegni sveglia (Tag NFC):** apri la scheda **🏷️ Tag NFC** dentro SvegliAle!, tocca **⚡ Aggiungi Comando "Spegni sveglia"** (`https://www.icloud.com/shortcuts/e51704df9d1842cbaefc47294ceeafab`), poi in **Comandi Rapidi → Automazione → + → NFC** imposta **Esegui immediatamente** collegando **Spegni sveglia**.
+2. **Imposta SvegliAle (schermo bloccato):** in **Comandi Rapidi → +**, crea il comando chiamato esattamente **`Imposta SvegliAle`** con:
+   - **Crea sveglia** → orario: *Input comando rapido*, etichetta: `SvegliAle!`
+   - **Imposta volume** → `100%`
 
 ## Aggiornare la PWA su iPhone
 Elimina la vecchia icona dalla Home, apri `https://lucamoni.github.io/svegliale/` su Safari, ricarica la pagina e tocca **Condividi → Aggiungi alla schermata Home**.

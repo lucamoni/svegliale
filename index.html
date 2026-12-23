@@ -102,6 +102,21 @@
       </div>
 
       <div class="card">
+        <div class="card-title-row">
+          <h2>📲 Comando "Imposta SvegliAle"</h2>
+          <span class="mini-badge">Schermo bloccato</span>
+        </div>
+        <p class="card-desc">
+          Crea questo comando <strong>una sola volta</strong> su iPhone (poi puoi condividerlo ad Ale col link iCloud) così ogni sveglia salvata qui si imposta anche nell'app <strong>Orologio</strong> e suona sempre, anche a schermo bloccato o in silenzioso:
+        </p>
+        <ol class="clean-steps">
+          <li>Apri <strong>Comandi Rapidi</strong> → <strong>+</strong> e chiamalo esattamente <strong><code>Imposta SvegliAle</code></strong>.</li>
+          <li>Aggiungi <strong>Crea sveglia</strong> → tocca l'orario e scegli <em>Input comando rapido</em>, etichetta <code>SvegliAle!</code>.</li>
+          <li>Aggiungi <strong>Imposta volume</strong> al <strong>100%</strong>.</li>
+        </ol>
+      </div>
+
+      <div class="card">
         <h3 class="card-subtitle">Configurazione Multi-Tag</h3>
         <div class="field">
           <label for="nfcModeSelect">Quanti tag servono per spegnere?</label>
@@ -203,6 +218,11 @@
           <option value="simple">✨ Semplice (Tasto Ferma)</option>
         </select>
       </div>
+
+      <label class="sync-row" for="syncIosOnSave">
+        <input type="checkbox" id="syncIosOnSave" checked />
+        <span>📲 Imposta anche su <strong>Orologio iPhone</strong> <small>(suona anche a schermo bloccato)</small></span>
+      </label>
 
       <div class="modal-footer-btns">
         <button type="button" class="btn btn-soft" onclick="closeModal('alarmModal')">Annulla</button>

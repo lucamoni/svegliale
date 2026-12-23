@@ -14,6 +14,7 @@ const WAKE_MESSAGES = [
 const DAY_NAMES = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
 const STORAGE_KEY = 'svegliale_vet_scout_alarms_v1';
 const STREAK_KEY = 'svegliale_morning_streak_v1';
+const IOS_SHORTCUT_NAME = 'Imposta SvegliAle';
 
 let alarms = loadAlarms();
 let activeAlarm = null;
@@ -353,9 +354,19 @@ function applyDayPreset(preset) {
   renderDaysSelector();
 }
 
+function syncAlarmToIphone(time) {
+  if (!time) return;
+  const shortcutUrl = `shortcuts://run-shortcut?name=${encodeURIComponent(IOS_SHORTCUT_NAME)}&input=text&text=${encodeURIComponent(time)}`;
+  showToast(`Imposto ${time} nell'Orologio di iPhone... 📲`);
+  setTimeout(() => {
+    window.location.href = shortcutUrl;
+  }, 150);
+}
+
 function openAlarmModal(id = null) {
   document.getElementById('editAlarmId').value = id || '';
   const deleteBtn = document.getElementById('deleteAlarmBtn');
+  const syncCheckbox = document.getElementById('syncIosOnSave');
 
   if (id) {
     const a = alarms.find(x => x.id === id);
@@ -367,6 +378,7 @@ function openAlarmModal(id = null) {
     document.getElementById('alarmMission').value = a.mission;
     selectedDays = [...a.days];
     if (deleteBtn) deleteBtn.style.display = 'inline-flex';
+    if (syncCheckbox) syncCheckbox.checked = true;
   } else {
     document.getElementById('alarmModalTitle').textContent = 'Nuova sveglia';
     document.getElementById('alarmTime').value = '07:15';
@@ -375,6 +387,7 @@ function openAlarmModal(id = null) {
     document.getElementById('alarmMission').value = 'nfc';
     selectedDays = [1, 2, 3, 4, 5];
     if (deleteBtn) deleteBtn.style.display = 'none';
+    if (syncCheckbox) syncCheckbox.checked = true;
   }
   renderDaysSelector();
   document.getElementById('alarmModal').classList.add('open');
@@ -386,6 +399,7 @@ function saveAlarm() {
   const label = document.getElementById('alarmLabel').value.trim() || 'Sveglia Ale! 🐾⚜️';
   const sound = document.getElementById('alarmSound').value;
   const mission = document.getElementById('alarmMission').value;
+  const shouldSyncIos = Boolean(document.getElementById('syncIosOnSave')?.checked);
 
   if (id) {
     const a = alarms.find(x => x.id === Number(id));
@@ -403,7 +417,12 @@ function saveAlarm() {
   saveAlarmsToStorage();
   renderAlarms();
   closeModal('alarmModal');
-  showToast('Sveglia salvata! ⚜️');
+
+  if (shouldSyncIos) {
+    syncAlarmToIphone(time);
+  } else {
+    showToast('Sveglia salvata! ⚜️');
+  }
 }
 
 function closeModal(id) {

@@ -422,6 +422,38 @@ input:checked + .slider:before { transform: translateX(22px); }
   line-height: 1.55;
 }
 .clean-steps li { margin-bottom: 6px; }
+.clean-steps code {
+  background: var(--sun-soft);
+  color: #6B3F00;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.sync-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #F3FAF6;
+  border: 1.5px solid rgba(27, 67, 50, 0.14);
+  border-radius: 14px;
+  padding: 11px 12px;
+  font-size: 0.83rem;
+  color: var(--text);
+  line-height: 1.35;
+  cursor: pointer;
+}
+.sync-row input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  margin: 0;
+  accent-color: var(--scout);
+  flex-shrink: 0;
+}
+.sync-row small {
+  color: var(--muted);
+  font-weight: 500;
+}
 .nfc-box {
   background: #FAF8F3;
   border: 1.5px solid var(--border);

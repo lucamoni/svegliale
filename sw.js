@@ -1,4 +1,4 @@
-const CACHE_NAME = 'svegliale-bright-v5';
+const CACHE_NAME = 'svegliale-bright-v6';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
