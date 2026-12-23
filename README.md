@@ -11,9 +11,7 @@ Progressive Web App (PWA) sveglia personalizzata per **Ale** (*Futura Veterinari
 
 ## Setup su iPhone (una sola volta)
 1. **Spegni sveglia (Tag NFC):** apri la scheda **🏷️ Tag NFC** dentro SvegliAle!, tocca **⚡ Aggiungi Comando "Spegni sveglia"** (`https://www.icloud.com/shortcuts/e51704df9d1842cbaefc47294ceeafab`), poi in **Comandi Rapidi → Automazione → + → NFC** imposta **Esegui immediatamente** collegando **Spegni sveglia**.
-2. **Imposta SvegliAle (schermo bloccato):** in **Comandi Rapidi → +**, crea il comando chiamato esattamente **`Imposta SvegliAle`** con:
-   - **Crea sveglia** → orario: *Input comando rapido*, etichetta: `SvegliAle!`
-   - **Imposta volume** → `100%`
+2. **Imposta SvegliAle (schermo bloccato):** nella stessa scheda **🏷️ Tag NFC**, tocca **📲 Aggiungi Comando "Imposta SvegliAle"** (`https://www.icloud.com/shortcuts/5feb9cb7b4324888bab7123761de2c16`). Da quel momento ogni sveglia salvata in SvegliAle! si imposta anche nell'app Orologio nativa con volume suoneria al 100%.
 
 ## Aggiornare la PWA su iPhone
 Elimina la vecchia icona dalla Home, apri `https://lucamoni.github.io/svegliale/` su Safari, ricarica la pagina e tocca **Condividi → Aggiungi alla schermata Home**.
